@@ -68,6 +68,12 @@ Lỗi đã sửa:
 - Việc hôm nay nằm ngay đầu trang. Lộ trình gọn lại, có số phút từng bước.
 - Một màu xanh chính, ít viền, chữ vừa phải. Đủ nền sáng, nền tối và điện thoại.
 
+## 26/12/2026: bài tập nhỏ có tiếng
+
+- Bài mẹo Part 1: có hình và tiếng thật của Test 1, nghe từng câu ngắn. Chỉ dùng câu sai với hình để không lộ đáp án.
+- Bài mẹo Part 2: nghe câu hỏi thật, bắt từ đầu tiên.
+- Bài khác: câu tiếng Anh có nút nghe.
+
 ## Cách trang quyết định
 
 - Bài nền tảng: đúng từ 80% mới qua.
