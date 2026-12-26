@@ -46,7 +46,7 @@ function drawQ(){const u=R.u,g=u.g,p=u.p,done=R.done,qs=u.ns.map(n=>qOf(u.t,n));
  <div class="foot"><div class="in">${done?'':helpL&&!R.help?`<button class="lnk" data-a="help">${helpL}</button>`:'<span></span>'}${done?`<button class="btn p" data-a="next">${R.i+1<R.q.length?'Tiếp theo':'Xong'}</button>`:multi?`<button class="btn p" data-a="check" ${all?'':'disabled'}>${all?'Chấm bài':`Chọn đủ ${u.ns.length} câu để chấm`}</button>`:p<3?`<span class="dim sm">Chạm vào A, B, C${p===1?', D':''} để chọn</span>`:'<span class="dim sm">Chạm vào đáp án để chọn</span>'}</div></div>`}
 function check(){const u=R.u;R.done=true;let bad=[];
  u.ns.forEach(n=>{const k=id(u.t,n),ok=R.pick[n]===qOf(u.t,n).a;
-  if(!S.first[k])S.first[k]={r:ok?1:0,d:Date.now(),...(R.help?{h:1}:{})};
+  if(!S.first[k])S.first[k]={r:ok?1:0,d:Date.now(),...(R.help||(u.t===1&&u.p===1&&n<3)?{h:1}:{})};
   if(!R.redo){R.fn++;if(ok)R.f++}
   if(R.mode==='wrong'){if(!R.redo)reviewWrong(k,ok)}
   else if(R.mode==='clear'){if(ok){if(S.wrong[k]){S.wrong[k].seen=1;S.wrong[k].b=Math.max(S.wrong[k].b,1);S.wrong[k].due=Math.max(S.wrong[k].due,dayNo()+3)}}}
@@ -64,19 +64,21 @@ function endScreen(o){KH=null;const nx=nextStep(),pc=o.fn?Math.round(o.f/o.fn*10
 /* ============ BÀI NỀN TẢNG ============ */
 function openLesson(lid,sid){const l=LI[lid];focusMode(true);KH=null;
  app.innerHTML=topBar(0,'Đọc bài')+`<div class="ses"><div><h1>${esc(l.t)}</h1><p class="dim">${esc(l.why)}</p></div>${lesInTest(l.id)}<div class="ls">${l.b.map(b=>b[0]==='k'?`<p class="k">${esc(b[1])}</p>`:b[0]==='e'?(t=>`<div class="e ${t&&TTS?'s':''}">${t&&TTS?`<button class="say" data-say="${esc(t.replace(/[–\/]/g,'. ').replace(/\([^)]*\)|\[|\]/g,''))}" aria-label="Nghe">${ic('say')}</button>`:''}<b>${esc(b[1])}</b><span class="vi">${esc(b[2])}</span></div>`)([b[1],b[2]].find(x=>!VN.test(x)&&/ /.test(x))):`<p>${esc(b[1])}</p>`).join('')}</div></div><div class="foot"><div class="in"><span class="dim sm">${l.id==='p1'||l.id==='p2'?8:l.qz.length} câu, đúng từ 80% là qua</span><button class="btn p" data-a="quiz">Làm bài tập nhỏ</button></div></div>`;
- R={kind:'lz',l,sid};scrollTo(0,0);if(lid==='p1'){auLoad(1);preAll(P1Q.map(x=>qOf(1,x[0]).img))}else if(lid==='p2')auLoad(1)}
+ R={kind:'lz',l,sid};scrollTo(0,0);if(lid==='p1'){auLoad(1);preAll([1,2].map(n=>qOf(1,n).img))}else if(lid==='p2')auLoad(1)}
 /* Bài tập nhỏ dùng tiếng thật của Test 1. Chỉ ghi mốc giờ, còn câu và bản dịch lấy từ đề.
-   Part 1: [câu, đáp án thứ mấy, từ giây, tới giây, hai nghĩa sai, giải thích]. Chỉ dùng câu SAI với hình để không lộ đáp án. */
+   Part 1: làm như đề thật nhưng từng câu một: nhìn hình, nghe câu A, B, C, D, chọn ĐÚNG hay SAI với hình.
+   Đúng hay sai lấy theo đáp án của đề. [câu, thứ mấy, từ giây, tới giây, từ khóa, giải thích đã so với hình] */
 const P1Q=[
- [1,3,117.9,120.22,'Một người đàn ông đang lái xe.','Một người đàn ông đang chụp hình.','talking on the phone = nói chuyện điện thoại. Hình không có ai nghe điện thoại, nên câu này SAI với hình.'],
- [2,1,136.01,137.81,'Cô ấy đang quàng khăn vào.','Cô ấy đang mua khăn.','taking off = đang cởi ra. Cô ấy không cởi khăn, nên câu này SAI với hình.'],
- [3,1,168.08,169.64,'Họ đang khiêng ghế.','Họ đang sửa ghế.','Nghe chữ chairs (ghế), nhưng không ai nằm trên ghế, nên câu này SAI với hình.'],
- [4,1,194.92,197.12,'Một người đang trồng cây.','Một người đang sơn cửa.','fixing = sửa, fence = hàng rào. Không ai sửa hàng rào, nên câu này SAI với hình.'],
- [5,3,230.21,232.48,'Một người đang mở cửa sổ.','Một người đang nhìn ra cửa sổ.','washing = rửa, lau. window = cửa sổ. Không ai lau cửa sổ, nên câu này SAI với hình.'],
- [6,1,248.61,250.45,'Biển báo đã được lắp xong.','Biển báo bị rơi xuống.','is being = ĐANG được làm. Hình không có ai đang lắp, nên câu này SAI với hình.'],
- [1,2,113.47,115.98,'Một người đàn ông đã đội mũ sẵn.','Một người đàn ông đang cởi mũ.','putting on = ĐANG đội vào. Đội sẵn rồi phải là wearing. Đây là bẫy hay ra nhất.']];
+ [1,0,104.96,107.22,'sweeping = đang quét, floor = sàn nhà','Không ai cầm chổi. Người phía sau đang đẩy xe hàng.'],
+ [1,1,109.17,111.56,'holding = đang cầm, clipboard = bìa kẹp giấy','Người đứng giữa đang cầm bìa kẹp giấy.'],
+ [1,2,113.47,115.98,'putting on = đang đội vào, hard hat = mũ bảo hộ','Mũ đã nằm sẵn trên đầu, không ai đang đội vào. Đội sẵn rồi thì phải nói wearing. Bẫy này rất hay ra.'],
+ [1,3,117.9,120.22,'talking on the phone = nói chuyện điện thoại','Không ai cầm điện thoại.'],
+ [2,0,132.29,134.05,'lifting = đang nhấc lên, handbag = túi xách','Cô ấy đang giơ túi xách lên cao.'],
+ [2,1,136.01,137.81,'taking off = đang cởi ra, scarf = khăn quàng','Khăn vẫn quàng trên cổ, cô ấy không cởi ra.'],
+ [2,2,139.7,141.86,'examining = đang xem kỹ, jewelry = trang sức','Cô ấy đang giơ túi xách, không xem món trang sức nào.'],
+ [2,3,143.78,145.96,'reaching for = với tay lấy, plastic bottle = chai nhựa','Trên bàn có chai thật, nhưng cô ấy không với tay lấy. Bẫy: có đồ vật trong hình mà hành động thì sai.']];
 /* Part 2: [câu, từ giây, tới giây, câu hỏi phụ, đúng, sai, sai, giải thích] */
-const H1='Từ ĐẦU TIÊN bạn nghe được là gì?',H2='Đáp án phải là gì?';
+const H1='Từ ĐẦU TIÊN bạn nghe được là gì?',H2='Người ta đang hỏi về cái gì?';
 const P2Q=[
  [8,320.21,322.81,H1,'Who (ai)','When (khi nào)','Where (ở đâu)','Who → đáp án là tên người hoặc chức vụ.'],
  [9,340.04,343.25,H1,'Why (tại sao)','What (cái gì)','Who (ai)','Why → đáp án thường có Because, To...'],
@@ -89,17 +91,20 @@ const VN=/[À-ỹĐđ→]/;
 /* Câu tiếng Anh để máy đọc: ưu tiên câu điền trống, rồi câu trong ngoặc kép, rồi đáp án */
 function enOf(q){const r=q.o[q.a];if(/_{2,}/.test(q.q)){const s=q.q.replace(/_{2,}/,r);return VN.test(s)?'':s}const m=q.q.match(/"([^"]{2,})"/);if(m&&!VN.test(m[1]))return m[1];return !VN.test(r)&&/^[A-Z].* /.test(r)?r:''}
 function realQuiz(l){const mk=(q,ok,no,why,x)=>{const o=shuffle([ok,...no]);return{q,o,a:o.indexOf(ok),why,...x}};
- if(l==='p1')return P1Q.map(([n,i,s,e,x,y,w])=>{const q=qOf(1,n);return mk('Nghe câu này. Câu đó nói gì?',q.vo[i],[x,y],`<b>${esc(q.o[i])}</b><br>${esc(w)}`,{aud:[s-.12,e+.25],img:q.img,no:n})});
+ if(l==='p1')return P1Q.map(([n,i,s,e,kw,w],k)=>{const q=qOf(1,n),t=q.a===i,L=AB[i],kq=`Câu này ${t?'ĐÚNG':'SAI'} với hình.`;
+  return{q:`Nghe câu ${L}. Câu này đúng hay sai với hình?`,o:['Đúng với hình','Sai với hình'],oi:['Đ','S'],a:t?0:1,okh:'Bạn chọn đúng. '+kq,noh:'Chưa đúng. '+kq,
+   why:`<b class="en">${esc(q.o[i])}</b><br>${esc(q.vo[i])}<br>${esc(w)}${i===3?`<br><b class="en">Xong 4 câu: chỉ câu ${AB[q.a]} đúng với hình, nên đáp án câu ${n} là ${AB[q.a]}.</b>`:''}`,
+   help:`<b class="b">${esc(q.o[i])}</b><br>${esc(kw)}`,tip:k?'':'Đề thật: mỗi hình có 4 câu A, B, C, D, chọn câu ĐÚNG với hình. Ở đây tập từng câu một. Nhìn hình trước, rồi nghe.',aud:[s-.12,e+.25],img:q.img,no:n}});
  if(l==='p2')return P2Q.map(([n,s,e,h,ok,x,y,w])=>{const q=qOf(1,n);return mk('Nghe câu hỏi. '+h,ok,[x,y],`<b>${esc(q.q)}</b><br>${esc(q.vq)}<br>${esc(w)}`,{aud:[s-.12,e+.25],no:n})});
  return []}
 function quizStart(items,o){R={kind:'mc',items,i:0,ok:0,miss:[],...o};mcDraw()}
 function mcDraw(){const it=R.items[R.i];R.pk=null;R.done=false;stopAu();R.seg=it.aud||null;R.u={t:1};
- app.innerHTML=topBar(R.i/R.items.length*100,(R.i+1)+'/'+R.items.length)+`<div class="ses"><h2>${esc(R.title)}${it.no?`. Tiếng thật, câu ${it.no} Test 1`:''}</h2>${it.img?`<div class="pic ph qp"><img src="${IM(it.img)}" alt="Hình câu ${it.no}"></div>`:''}${it.aud?player():''}<div class="q">${it.say&&TTS?`<button class="say" data-say="${esc(it.say)}" aria-label="Nghe">${ic('say')}</button>`:''}<p class="h" style="font-size:1.3rem">${it.hq||esc(it.q)}</p><div class="list">${it.o.map((o,i)=>`<button class="op" data-a="mc" data-i="${i}"><span class="bub">${AB[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="mw" aria-live="polite"></div></div></div><div class="foot"><div class="in"><span></span><button class="btn p" data-a="mcn" disabled>Chọn một đáp án</button></div></div>`;
+ app.innerHTML=topBar(R.i/R.items.length*100,(R.i+1)+'/'+R.items.length)+`<div class="ses"><h2>${esc(R.title)}${it.no?`. Tiếng thật, câu ${it.no} Test 1`:''}</h2>${it.tip?`<p class="note">${esc(it.tip)}</p>`:''}${it.img?`<div class="pic ph qp"><img src="${IM(it.img)}" alt="Hình câu ${it.no}"></div>`:''}${it.aud?player():''}<div class="q">${it.say&&TTS?`<button class="say" data-say="${esc(it.say)}" aria-label="Nghe">${ic('say')}</button>`:''}<p class="h" style="font-size:1.3rem">${it.hq||esc(it.q)}</p><div class="list">${it.o.map((o,i)=>`<button class="op" data-a="mc" data-i="${i}"><span class="bub">${it.oi?it.oi[i]:AB[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="mw" aria-live="polite"></div></div></div><div class="foot"><div class="in">${it.help?'<button class="lnk" data-a="mch">Xem chữ tiếng Anh</button>':'<span></span>'}<button class="btn p" data-a="mcn" disabled>Chọn một đáp án</button></div></div>`;
  scrollTo(0,0);if(it.img)playPic(it.img,1,...it.aud);else if(it.aud)playSeg(1,...it.aud);else if(it.auto)say(it.say)}
 function mcPick(i){if(R.done)return;R.done=true;const it=R.items[R.i],ok=i===it.a;$$('.op').forEach((b,j)=>{b.disabled=true;if(j===it.a)b.classList.add('right');else if(j===i)b.classList.add('wrong')});
- $('#mw').innerHTML=`<div class="why ${ok?'':'bad'}"><b>${ok?'Đúng rồi!':'Chưa đúng.'}</b>${it.why||''}${it.en&&TTS?`<div class="row" style="margin-top:.5rem"><button class="say" data-say="${esc(it.en)}" aria-label="Nghe">${ic('say')}</button><b class="en">${esc(it.en)}</b></div>`:''}</div>`;if(it.en)say(it.en);if(ok)R.ok++;else R.miss.push(it);R.onPick&&R.onPick(it,ok);const n=$('[data-a=mcn]');n.disabled=false;n.textContent='Tiếp theo';n.focus({preventScroll:true});$('#mw').scrollIntoView({block:'nearest'})}
+ $('#mw').innerHTML=`<div class="why ${ok?'':'bad'}"><b>${ok?it.okh||'Đúng rồi!':it.noh||'Chưa đúng.'}</b>${it.why||''}${it.en&&TTS?`<div class="row" style="margin-top:.5rem"><button class="say" data-say="${esc(it.en)}" aria-label="Nghe">${ic('say')}</button><b class="en">${esc(it.en)}</b></div>`:''}</div>`;if(it.en)say(it.en);if(ok)R.ok++;else R.miss.push(it);R.onPick&&R.onPick(it,ok);const h=$('[data-a=mch]');if(h)h.style.visibility='hidden';const n=$('[data-a=mcn]');n.disabled=false;n.textContent='Tiếp theo';n.focus({preventScroll:true});$('#mw').scrollIntoView({block:'nearest'})}
 function mcNext(){stopAu();R.i++;if(R.i<R.items.length)return mcDraw();R.onEnd(R)}
-function lessonQuiz(){const {l,sid}=R;const real=realQuiz(l.id),its=[...real,...(l.id==='p1'?l.qz.slice(4,5):l.id==='p2'?l.qz.slice(4,5):l.qz).map(q=>{const p=shuffle([0,1,2]);return{q:q.q,o:p.map(x=>q.o[x]),a:p.indexOf(q.a),why:esc(q.why),en:l.id==="start"?"":enOf(q)}})];
+function lessonQuiz(){const {l,sid}=R;const real=realQuiz(l.id),its=[...real,...(l.id==='p1'?[]:l.id==='p2'?l.qz.slice(4,5):l.qz).map(q=>{const p=shuffle([0,1,2]);return{q:q.q,o:p.map(x=>q.o[x]),a:p.indexOf(q.a),why:esc(q.why),en:l.id==="start"?"":enOf(q)}})];
  quizStart(its,{title:'Bài tập nhỏ: '+l.t,onEnd(r){const need=Math.ceil(its.length*.8);if(r.ok>=need){if(sid)finishStep(sid);const nx=nextStep();app.innerHTML=`<div class="ses"><h1>Qua bài!</h1><div class="score"><span>Bạn đúng</span><b>${r.ok}/${its.length}</b></div><div class="row">${nx?`<a class="btn p big" href="#/step/${nx.id}">Học tiếp: ${esc(nx.name)}</a>`:''}<a class="btn" href="#/">Về trang chính</a></div></div>`}
   else app.innerHTML=`<div class="ses"><h1>Gần được rồi</h1><p>Bạn đúng ${r.ok}/${its.length}. Cần đúng ${need} câu. Đọc lại bài một lần rồi làm lại nhé.</p><div class="row"><button class="btn p big" data-a="relesson" data-l="${l.id}" data-s="${sid||''}">Đọc lại bài</button></div></div>`}})}
 /* ============ TỪ VỰNG ============ */
@@ -128,6 +133,7 @@ function shHeard(){const i=R.i;R.n[i]=(R.n[i]||0)+1;const b=$('[data-a=shn]');if
 function pp(){if(!R||!R.seg)return;if(!AU.paused){AU.pause();return}const cb=R.kind==='sh'?shHeard:null;if(auSeg&&auSeg[0]===R.seg[0]&&auT===R.u.t&&AU.currentTime>auSeg[0]+.1&&AU.currentTime<auSeg[1]-.1){auCb=cb;AU.play()}else playSeg(R.u.t,...R.seg,cb)}
 /* ============ NÚT BẤM CHUNG ============ */
 app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+ if(a==='mch'){if(R&&R.items&&!R.done){$('#mw').innerHTML=`<p class="note">${R.items[R.i].help}</p>`;b.style.visibility='hidden'}return}
  if(a==='pick'){if(!R||R.done)return;R.pick[+b.dataset.n]=+b.dataset.i;const p=R.u.p;if(R.u.ns.length===1&&(p<3||p===5))check();else{const y=scrollY,pi=$('.pic'),py=pi?pi.scrollTop:0;const wrap=b.parentNode;$$('.op',wrap).forEach(x=>{const s=x===b;x.classList.toggle('sel',s);x.setAttribute('aria-pressed',s)});const all=R.u.ns.every(n=>R.pick[n]!=null),c=$('[data-a=check]');if(c&&all){c.disabled=false;c.textContent='Chấm bài'}}}
  else if(a==='check')check();
  else if(a==='next')nextU();

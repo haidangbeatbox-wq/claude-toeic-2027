@@ -70,7 +70,9 @@ Lỗi đã sửa:
 
 ## 26/12/2026: bài tập nhỏ có tiếng
 
-- Bài mẹo Part 1: có hình và tiếng thật của Test 1, nghe từng câu ngắn. Chỉ dùng câu sai với hình để không lộ đáp án.
+- Bài mẹo Part 1: làm như đề thật nhưng từng câu một. Nhìn hình câu 1 và 2 của Test 1, nghe câu A, B, C, D, chọn đúng hay sai với hình. Đúng hay sai lấy theo đáp án của đề.
+- Hai câu đó đã tập trước nên không tính vào điểm ước lượng.
+- Đã so đáp án 600 câu với file đáp án: khớp 600/600. Đọc lại câu bài tập nhỏ, sửa 3 câu chưa chuẩn.
 - Bài mẹo Part 2: nghe câu hỏi thật, bắt từ đầu tiên.
 - Bài khác: câu tiếng Anh có nút nghe.
 - Hình tải trước, hiện xong mới đọc. Thi thử cũng chờ đủ hình rồi mới bắt đầu.
