@@ -36,8 +36,8 @@ function qHtml(d,u){const done=R.done,pk=R.pick[d.n],lc12=d.p<3,showT=done||!lc1
 function drawQ(){const u=R.u,g=u.g,p=u.p,done=R.done,qs=u.ns.map(n=>qOf(u.t,n));
  const all=u.ns.every(n=>R.pick[n]!=null),multi=u.ns.length>1||p>5||p===3||p===4;
  let left='';
- if(p===1)left=`<div class="pic ph"><img src="img/${qs[0].img}.webp" alt="Hình câu ${qs[0].n}"></div>`;
- if(g&&g.img)left+=`<div class="pic ${p<5?'gr':''}">${g.img.map(i=>`<img src="img/${i}.webp" alt="Bài đọc tiếng Anh: ${esc(g.title)}">`).join('')}</div>`;
+ if(p===1)left=`<div class="pic ph"><img src="${IM(qs[0].img)}" alt="Hình câu ${qs[0].n}"></div>`;
+ if(g&&g.img)left+=`<div class="pic ${p<5?'gr':''}">${g.img.map(i=>`<img src="${IM(i)}" alt="Bài đọc tiếng Anh: ${esc(g.title)}">`).join('')}</div>`;
  if(p>5&&(done||(R.help&&p===7)))left+=`<div class="note"><p class="b">${esc(g.title)}</p>${g.vi.map(x=>`<p style="margin-top:.5rem">${esc(x)}</p>`).join('')}${p===6?'<p class="sm dim" style="margin-top:.5rem">Chữ IN HOA là chỗ bạn vừa điền.</p>':''}</div>`;
  let tr='';if(done&&g&&p<5)tr=`<div class="note"><p class="b" style="margin-bottom:.7rem">${esc(g.title)}. <span class="sm dim">Chỗ tô vàng là chỗ có đáp án. M là nam, W là nữ.</span></p>${transcript(g)}</div>`;
  const tip=!done&&(p===3||p===4)?`<p class="note">Đọc câu hỏi trước. Đọc xong mới bấm nút nghe.</p>`:'';

@@ -1,7 +1,6 @@
 'use strict';
 /* ===== Lưu tiến độ ===== */
 const KEY='toeic550';
-if(![1,2,3].every(t=>(window.TESTS||{})[t])){document.getElementById('app').innerHTML='<div class="wrap nar"><h1>Thiếu dữ liệu đề</h1><p>Chép <b>data/test1.js</b> đến <b>test3.js</b>, thư mục <b>audio</b> và <b>img</b> vào cạnh file index.html, rồi mở lại.</p></div>';throw new Error('Thiếu data/test1.js, test2.js hoặc test3.js')}
 const fixSet=x=>{const n=Object.assign({},DEF.set,x);if(x&&!('exam' in x)&&x.goal===90)n.goal=120;return n};
 const DEF={v:1,set:{theme:'light',font:17,goal:120,unlock:false,rate:1,exam:'2027-01-20'},done:{},ses:{},first:{},wrong:{},voc:{},days:{},exams:[],run:null,start:null,shadow:{}};
 let S;
@@ -74,11 +73,21 @@ const minToday=()=>Math.floor((S.days[dayKey()]||0)/60);
 function streak(){let n=0,d=new Date();if(!((S.days[dayKey(d)]||0)>=300))d.setDate(d.getDate()-1);while((S.days[dayKey(d)]||0)>=300){n++;d.setDate(d.getDate()-1)}return n}
 /* ===== Máy phát âm thanh ===== */
 const AU=new Audio();AU.preload='metadata';let auT=0,auSeg=null,auCb=null;
-function auLoad(t){if(auT!==t){AU.src='audio/test'+t+'.mp3';auT=t}}
-function playSeg(t,s,e,cb){auLoad(t);auSeg=[s,e];auCb=cb||null;const go=()=>{AU.currentTime=s;AU.playbackRate=S.set.rate||1;AU.play().catch(()=>toast('Không mở được âm thanh. Kiểm tra thư mục audio.'))};if(AU.readyState>=1)go();else AU.addEventListener('loadedmetadata',go,{once:true})}
+/* Hình và file nghe: lấy từ bộ nhớ trình duyệt, từ file gộp, hoặc từ thư mục bên cạnh */
+const IM=i=>window.IMGB?'data:image/webp;base64,'+IMGB[i]:'img/'+i+'.webp';
+const AUU={};
+function auUrl(t){
+ if(AUU[t])return AUU[t];
+ if(window.AUDB)return AUU[t]=URL.createObjectURL(AUDB[t]);
+ if(!window.ONEFILE)return AUU[t]='audio/test'+t+'.mp3';
+ const e=document.getElementById('aud'+t);if(!e){toast('File nghe đang mở, chờ vài giây rồi bấm lại.');return ''}
+ const x=atob(e.textContent.trim()),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);
+ return AUU[t]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}))}
+function auLoad(t){if(auT!==t){const u=auUrl(t);if(!u)return;AU.src=u;auT=t}}
+function playSeg(t,s,e,cb){auLoad(t);auSeg=[s,e];auCb=cb||null;const go=()=>{AU.currentTime=s;AU.playbackRate=S.set.rate||1;AU.play().catch(()=>toast('Không mở được âm thanh. Bấm nghe lại nhé.'))};if(AU.readyState>=1)go();else AU.addEventListener('loadedmetadata',go,{once:true})}
 function stopAu(){AU.pause();auSeg=null;auCb=null;if(TTS)speechSynthesis.cancel()}
 setInterval(()=>{if(auSeg&&!AU.paused&&AU.currentTime>=auSeg[1]){AU.pause();const c=auCb;auCb=null;c&&c()}const r=$('#pr');if(r&&auSeg&&document.activeElement!==r){r.value=Math.max(0,Math.min(1000,(AU.currentTime-auSeg[0])/(auSeg[1]-auSeg[0])*1000));}const b=$('#pb');if(b){const s=AU.paused?'play':'pause';if(b.dataset.s!==s){b.dataset.s=s;b.innerHTML=ic(s);b.setAttribute('aria-label',s==='play'?'Nghe':'Dừng')}}},60);
-AU.addEventListener('error',()=>{if(AU.src)toast('Không tìm thấy file nghe trong thư mục audio.')});
+AU.addEventListener('error',()=>{if(AU.src)toast('Không mở được file nghe.')});
 /* ===== Lộ trình ===== */
 const LI={};LESSONS.forEach(l=>LI[l.id]=l);
 const STEPS=[];

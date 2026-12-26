@@ -32,6 +32,11 @@ Lỗi đã sửa:
 - Thi thử Test 3 được đặt trước ngày thi 5 ngày, để kịp sửa.
 - Trang chính báo hôm nay còn bao nhiêu phút bài mới, và báo khi bị trễ.
 
+## 26/12/2026: học được trên web
+
+- Mở bằng GitHub Pages thì trang báo thiếu đề, vì đề ETS không đưa lên repo công khai.
+- Sửa: chọn file `HocTOEIC550.html` một lần, trang nhớ đề trong trình duyệt, lần sau mở là học.
+
 ## Cách trang quyết định
 
 - Bài nền tảng: đúng từ 80% mới qua.
