@@ -4,9 +4,14 @@ const KEY='toeic550';
 const fixSet=x=>{const n=Object.assign({},DEF.set,x);if(x&&!('exam' in x)&&x.goal===90)n.goal=120;return n};
 const DEF={v:1,set:{theme:'light',font:17,goal:120,unlock:false,rate:1,exam:'2027-01-20'},done:{},ses:{},first:{},wrong:{},voc:{},days:{},exams:[],run:null,start:null,shadow:{}};
 let S;
-try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'));S.set=fixSet(S.set)}catch(e){S=JSON.parse(JSON.stringify(DEF))}
+try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),window.S_SEED||JSON.parse(localStorage.getItem(KEY)||'{}'));S.set=fixSet(S.set)}catch(e){S=JSON.parse(JSON.stringify(DEF))}
 let saveWarned=false;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast('Trình duyệt không cho lưu tiến độ. Hãy tắt chế độ ẩn danh.')}}}
+/* at = lúc tiến độ đổi thật sự, để biết máy nào mới hơn */
+const bare=()=>JSON.stringify(Object.assign({},S,{at:0}));
+let lastSave=bare();
+window.S_NOW=()=>S;
+window.S_SET=d=>{S=Object.assign(JSON.parse(JSON.stringify(DEF)),d);S.set=fixSet(S.set);lastSave=bare();document.documentElement.dataset.theme=S.set.theme;document.documentElement.style.fontSize=S.set.font+'px';route()};
+function save(){const j=bare();if(j!==lastSave){lastSave=j;S.at=Date.now();if(window.onSave)window.onSave()}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast('Trình duyệt không cho lưu tiến độ. Hãy tắt chế độ ẩn danh.')}}}
 /* ===== Tiện ích ===== */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -83,8 +88,11 @@ function auUrl(t){
  const e=document.getElementById('aud'+t);if(!e){toast('File nghe đang mở, chờ vài giây rồi bấm lại.');return ''}
  const x=atob(e.textContent.trim()),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);
  return AUU[t]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}))}
-function auLoad(t){if(auT!==t){const u=auUrl(t);if(!u)return;AU.src=u;auT=t}}
-function playSeg(t,s,e,cb){auLoad(t);auSeg=[s,e];auCb=cb||null;const go=()=>{AU.currentTime=s;AU.playbackRate=S.set.rate||1;AU.play().catch(()=>toast('Không mở được âm thanh. Bấm nghe lại nhé.'))};if(AU.readyState>=1)go();else AU.addEventListener('loadedmetadata',go,{once:true})}
+function auLoad(t){
+ if(auT!==t&&window.AUGET&&!AUU[t]){auT=t;AU.pause();AU.removeAttribute('src');AU.load();toast('Đang tải file nghe, chờ chút nhé.');
+  AUGET(t).then(b=>{AUU[t]=AUU[t]||URL.createObjectURL(b);if(auT===t&&!AU.getAttribute('src'))AU.src=AUU[t]}).catch(()=>{if(auT===t)auT=0;toast('Chưa tải được file nghe. Kiểm tra mạng rồi bấm lại.')});return}
+ if(auT!==t){const u=auUrl(t);if(!u)return;AU.src=u;auT=t}}
+function playSeg(t,s,e,cb){auLoad(t);const seg=auSeg=[s,e];auCb=cb||null;const go=()=>{if(auSeg!==seg)return;AU.currentTime=s;AU.playbackRate=S.set.rate||1;AU.play().catch(()=>toast('Không mở được âm thanh. Bấm nghe lại nhé.'))};if(AU.readyState>=1)go();else AU.addEventListener('loadedmetadata',go,{once:true})}
 function stopAu(){AU.pause();auSeg=null;auCb=null;if(TTS)speechSynthesis.cancel()}
 setInterval(()=>{if(auSeg&&!AU.paused&&AU.currentTime>=auSeg[1]){AU.pause();const c=auCb;auCb=null;c&&c()}const r=$('#pr');if(r&&auSeg&&document.activeElement!==r){r.value=Math.max(0,Math.min(1000,(AU.currentTime-auSeg[0])/(auSeg[1]-auSeg[0])*1000));}const b=$('#pb');if(b){const s=AU.paused?'play':'pause';if(b.dataset.s!==s){b.dataset.s=s;b.innerHTML=ic(s);b.setAttribute('aria-label',s==='play'?'Nghe':'Dừng')}}},60);
 AU.addEventListener('error',()=>{if(AU.src)toast('Không mở được file nghe.')});

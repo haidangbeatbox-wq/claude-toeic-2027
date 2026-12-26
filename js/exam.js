@@ -14,7 +14,7 @@ function runExam(){const r=S.run,T=TESTS[r.t];focusMode(true);R=null;KH=xKeys;
  const us=UNITS[r.t];us.filter(u=>u.p<5).forEach(u=>X.pg.push({ph:'lc',us:[u],s:u.g?u.g.d[0]:qOf(u.t,u.ns[0]).s}));
  const p5=us.filter(u=>u.p===5);for(let i=0;i<30;i+=10)X.pg.push({ph:'rc',us:p5.slice(i,i+10)});us.filter(u=>u.p>5).forEach(u=>X.pg.push({ph:'rc',us:[u]}));
  clearInterval(xT);
- if(r.ph==='lc'){auLoad(r.t);auSeg=null;const go=()=>{AU.playbackRate=1;AU.currentTime=r.at;AU.play().catch(()=>toast('Bấm nút phát để nghe'))};AU.readyState>=1?go():AU.addEventListener('loadedmetadata',go,{once:true});xSync()}
+ if(r.ph==='lc'){auLoad(r.t);auSeg=null;const go=()=>{if(!X||!S.run||S.run.ph!=='lc')return;AU.playbackRate=1;AU.currentTime=r.at;AU.play().catch(()=>toast('Bấm nút phát để nghe'))};AU.readyState>=1?go():AU.addEventListener('loadedmetadata',go,{once:true});xSync()}
  else{stopAu();X.i=X.pg.findIndex(p=>p.ph==='rc');xDraw()}
  let c=0,last=Date.now();xT=setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;if(!S.run||!X){clearInterval(xT);return}
   if(r.ph==='lc'){if(auT===r.t&&AU.readyState>=1&&!AU.seeking&&(AU.currentTime>0))r.at=AU.currentTime;if(r.at>T.audioEnd+4||AU.ended)return xToRc();xSync();const k=$('#ck');if(k)k.textContent=mmss(T.audioEnd-r.at)}

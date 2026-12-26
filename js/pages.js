@@ -67,6 +67,7 @@ async function pageAct(a,b){const d=b.dataset;
  else if(a==='fs'){S.set.font=Math.max(14,Math.min(24,S.set.font+ +d.d));document.documentElement.style.fontSize=S.set.font+'px';save()}
  else if(a==='th'){S.set.theme=d.v;document.documentElement.dataset.theme=d.v;save();pgSet()}
  else if(a==='ul'){S.set.unlock=!S.set.unlock;save();pgSet()}
+ else if(a==='ex'&&window.SAVEFILE)SAVEFILE('tien-do-550-'+dayKey()+'.json',JSON.stringify(S)).then(()=>toast('Đã lưu file')).catch(()=>toast('Chưa lưu được file.'));
  else if(a==='ex'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));l.download='tien-do-550-'+dayKey()+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5e3);toast('Đã tải file lưu')}
  else if(a==='rs'){if(await ask('<h2>Xóa hết tiến độ?</h2><p>Mọi bước, câu sai và điểm thi thử sẽ mất. Nên tải file lưu trước.</p>','Xóa hết')){S=JSON.parse(JSON.stringify(DEF));save();location.hash='#/';location.reload()}}}
 const byKeys=ks=>{const m=new Map();ks.forEach(k=>{const[t,n]=k.split('-').map(Number),u=unitOf(t,n),h=t+'/'+u.ns[0];if(!m.has(h))m.set(h,{...u,ns:[]});m.get(h).ns.push(n)});return[...m.values()].map(u=>({...u,ns:u.ns.sort((a,b)=>a-b)})).sort((a,b)=>a.t-b.t||a.ns[0]-b.ns[0])};

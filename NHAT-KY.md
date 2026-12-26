@@ -37,6 +37,11 @@ Lỗi đã sửa:
 - Mở bằng GitHub Pages thì trang báo thiếu đề, vì đề ETS không đưa lên repo công khai.
 - Sửa: chọn file `HocTOEIC550.html` một lần, trang nhớ đề trong trình duyệt, lần sau mở là học.
 
+## 26/12/2026: bản riêng tư có sẵn đề
+
+- Thêm `js/rieng.js`: trang riêng tư trên claude.ai có sẵn đề và file nghe, khỏi nạp.
+- Tiến độ ở bản đó lưu theo tài khoản, máy tính và điện thoại dùng chung.
+
 ## Cách trang quyết định
 
 - Bài nền tảng: đúng từ 80% mới qua.
