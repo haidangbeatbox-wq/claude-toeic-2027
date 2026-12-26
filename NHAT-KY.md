@@ -73,6 +73,7 @@ Lỗi đã sửa:
 - Bài mẹo Part 1: có hình và tiếng thật của Test 1, nghe từng câu ngắn. Chỉ dùng câu sai với hình để không lộ đáp án.
 - Bài mẹo Part 2: nghe câu hỏi thật, bắt từ đầu tiên.
 - Bài khác: câu tiếng Anh có nút nghe.
+- Hình tải trước, hiện xong mới đọc. Thi thử cũng chờ đủ hình rồi mới bắt đầu.
 
 ## Cách trang quyết định
 

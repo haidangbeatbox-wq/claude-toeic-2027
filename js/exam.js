@@ -7,13 +7,14 @@ async function openExam(t){
  app.innerHTML=`<div class="top"><button class="x" data-a="xback" aria-label="Thoát">${ic('x')}</button><span class="b">Test ${t}</span></div><div class="ses"><h1>Thi thử Test ${t}, y như thật</h1>
  <div class="list"><div class="it"><span class="bub">1</span><span class="g"><b class="b">Phần Nghe, 45 phút</b><br>Máy chạy liền một mạch, không nghe lại.</span></div><div class="it"><span class="bub">2</span><span class="g"><b class="b">Phần Đọc, 75 phút</b><br>Đồng hồ đếm ngược. Hết giờ tự nộp.</span></div><div class="it"><span class="bub">3</span><span class="g"><b class="b">Không biết thì chọn đại</b><br>Sai không bị trừ điểm. Đừng bỏ trống câu nào.</span></div></div>
  ${isFirst(t)?'<p class="note">Đây là lần đầu bạn gặp đề này, nên điểm sẽ sát với trình độ thật nhất. Hãy đeo tai nghe, tắt điện thoại, làm liền một mạch.</p>':'<p class="note">Bạn đã học đề này rồi, nên điểm sẽ cao hơn trình độ thật. Lần này để tập tốc độ và kiểm tra trí nhớ.</p>'}
- <div class="row"><button class="btn" data-a="xtest" data-t="${t}">${ic('say')}Nghe thử loa</button><button class="btn p big" data-a="xgo" data-t="${t}">Bắt đầu thi</button></div></div>`;scrollTo(0,0)}
-function xStart(t){S.run={t,ph:'lc',ans:{},at:0,left:4500,first:isFirst(t)};save();runExam()}
+ <div class="row"><button class="btn" data-a="xtest" data-t="${t}">${ic('say')}Nghe thử loa</button><button class="btn p big" data-a="xgo" data-t="${t}">Bắt đầu thi</button></div></div>`;scrollTo(0,0);preAll(unitPics(UNITS[t]))}
+async function xStart(t){const g=$('[data-a=xgo]');if(g){if(g.disabled)return;g.disabled=true;g.textContent='Đang tải hình...'}await Promise.race([Promise.all(unitPics(UNITS[t].filter(u=>u.p<5)).map(pre)),wait(2e4)]);if(g&&!g.isConnected)return;
+ S.run={t,ph:'lc',ans:{},at:0,left:4500,first:isFirst(t)};save();runExam()}
 function runExam(){const r=S.run,T=TESTS[r.t];focusMode(true);R=null;KH=xKeys;
  X={t:r.t,pg:[],i:0,follow:true};
  const us=UNITS[r.t];us.filter(u=>u.p<5).forEach(u=>X.pg.push({ph:'lc',us:[u],s:u.g?u.g.d[0]:qOf(u.t,u.ns[0]).s}));
  const p5=us.filter(u=>u.p===5);for(let i=0;i<30;i+=10)X.pg.push({ph:'rc',us:p5.slice(i,i+10)});us.filter(u=>u.p>5).forEach(u=>X.pg.push({ph:'rc',us:[u]}));
- clearInterval(xT);
+ clearInterval(xT);preAll(unitPics(us));
  if(r.ph==='lc'){auLoad(r.t);auSeg=null;const go=()=>{if(!X||!S.run||S.run.ph!=='lc')return;AU.playbackRate=1;AU.currentTime=r.at;AU.play().catch(()=>toast('Bấm nút phát để nghe'))};AU.readyState>=1?go():AU.addEventListener('loadedmetadata',go,{once:true});xSync()}
  else{stopAu();X.i=X.pg.findIndex(p=>p.ph==='rc');xDraw()}
  let c=0,last=Date.now();xT=setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;if(!S.run||!X){clearInterval(xT);return}

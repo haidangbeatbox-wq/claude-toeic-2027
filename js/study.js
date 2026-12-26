@@ -16,10 +16,10 @@ function startQ(o){/* {title,units:[{t,g,p,ns}],mode,sid,back} */
  let us=o.units.map(u=>({...u,ns:u.ns.slice()}));
  if(o.sid&&S.ses[o.sid]){const ok=new Set(S.ses[o.sid]);us=us.map(u=>({...u,ns:u.ns.filter(n=>!ok.has(id(u.t,n)))})).filter(u=>u.ns.length)}
  if(!us.length){o.onDone&&o.onDone();return}
- R={...o,q:us,i:0,tot:us.reduce((a,u)=>a+u.ns.length,0),ok:0,f:0,fn:0,redo:false};focusMode(true);loadU()}
+ R={...o,q:us,i:0,tot:us.reduce((a,u)=>a+u.ns.length,0),ok:0,f:0,fn:0,redo:false};focusMode(true);loadU();preAll(unitPics(us))}
 function loadU(){const u=R.q[R.i];R.u=u;R.pick={};R.done=false;R.help=false;stopAu();
  if(u.p<5){const q=qOf(u.t,u.ns[0]);R.seg=u.g?u.g.d:[q.s,q.e]}
- drawQ();scrollTo(0,0);if(u.p<3)playSeg(u.t,...R.seg)}
+ drawQ();scrollTo(0,0);if(u.p===1)playPic(qOf(u.t,u.ns[0]).img,u.t,...R.seg);else if(u.p<3)playSeg(u.t,...R.seg)}
 function qHtml(d,u){const done=R.done,pk=R.pick[d.n],lc12=d.p<3,showT=done||!lc12;
  let h='';
  if(d.p===1)h=`<p class="h"><span class="no">${d.n}.</span>Nghe 4 câu. Câu nào tả ĐÚNG tấm hình?</p>`;
@@ -64,7 +64,7 @@ function endScreen(o){KH=null;const nx=nextStep(),pc=o.fn?Math.round(o.f/o.fn*10
 /* ============ BÀI NỀN TẢNG ============ */
 function openLesson(lid,sid){const l=LI[lid];focusMode(true);KH=null;
  app.innerHTML=topBar(0,'Đọc bài')+`<div class="ses"><div><h1>${esc(l.t)}</h1><p class="dim">${esc(l.why)}</p></div>${lesInTest(l.id)}<div class="ls">${l.b.map(b=>b[0]==='k'?`<p class="k">${esc(b[1])}</p>`:b[0]==='e'?(t=>`<div class="e ${t&&TTS?'s':''}">${t&&TTS?`<button class="say" data-say="${esc(t.replace(/[–\/]/g,'. ').replace(/\([^)]*\)|\[|\]/g,''))}" aria-label="Nghe">${ic('say')}</button>`:''}<b>${esc(b[1])}</b><span class="vi">${esc(b[2])}</span></div>`)([b[1],b[2]].find(x=>!VN.test(x)&&/ /.test(x))):`<p>${esc(b[1])}</p>`).join('')}</div></div><div class="foot"><div class="in"><span class="dim sm">${l.id==='p1'||l.id==='p2'?8:l.qz.length} câu, đúng từ 80% là qua</span><button class="btn p" data-a="quiz">Làm bài tập nhỏ</button></div></div>`;
- R={kind:'lz',l,sid};scrollTo(0,0)}
+ R={kind:'lz',l,sid};scrollTo(0,0);if(lid==='p1'){auLoad(1);preAll(P1Q.map(x=>qOf(1,x[0]).img))}else if(lid==='p2')auLoad(1)}
 /* Bài tập nhỏ dùng tiếng thật của Test 1. Chỉ ghi mốc giờ, còn câu và bản dịch lấy từ đề.
    Part 1: [câu, đáp án thứ mấy, từ giây, tới giây, hai nghĩa sai, giải thích]. Chỉ dùng câu SAI với hình để không lộ đáp án. */
 const P1Q=[
@@ -95,7 +95,7 @@ function realQuiz(l){const mk=(q,ok,no,why,x)=>{const o=shuffle([ok,...no]);retu
 function quizStart(items,o){R={kind:'mc',items,i:0,ok:0,miss:[],...o};mcDraw()}
 function mcDraw(){const it=R.items[R.i];R.pk=null;R.done=false;stopAu();R.seg=it.aud||null;R.u={t:1};
  app.innerHTML=topBar(R.i/R.items.length*100,(R.i+1)+'/'+R.items.length)+`<div class="ses"><h2>${esc(R.title)}${it.no?`. Tiếng thật, câu ${it.no} Test 1`:''}</h2>${it.img?`<div class="pic ph qp"><img src="${IM(it.img)}" alt="Hình câu ${it.no}"></div>`:''}${it.aud?player():''}<div class="q">${it.say&&TTS?`<button class="say" data-say="${esc(it.say)}" aria-label="Nghe">${ic('say')}</button>`:''}<p class="h" style="font-size:1.3rem">${it.hq||esc(it.q)}</p><div class="list">${it.o.map((o,i)=>`<button class="op" data-a="mc" data-i="${i}"><span class="bub">${AB[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="mw" aria-live="polite"></div></div></div><div class="foot"><div class="in"><span></span><button class="btn p" data-a="mcn" disabled>Chọn một đáp án</button></div></div>`;
- scrollTo(0,0);if(it.aud)playSeg(1,...it.aud);else if(it.auto)say(it.say)}
+ scrollTo(0,0);if(it.img)playPic(it.img,1,...it.aud);else if(it.aud)playSeg(1,...it.aud);else if(it.auto)say(it.say)}
 function mcPick(i){if(R.done)return;R.done=true;const it=R.items[R.i],ok=i===it.a;$$('.op').forEach((b,j)=>{b.disabled=true;if(j===it.a)b.classList.add('right');else if(j===i)b.classList.add('wrong')});
  $('#mw').innerHTML=`<div class="why ${ok?'':'bad'}"><b>${ok?'Đúng rồi!':'Chưa đúng.'}</b>${it.why||''}${it.en&&TTS?`<div class="row" style="margin-top:.5rem"><button class="say" data-say="${esc(it.en)}" aria-label="Nghe">${ic('say')}</button><b class="en">${esc(it.en)}</b></div>`:''}</div>`;if(it.en)say(it.en);if(ok)R.ok++;else R.miss.push(it);R.onPick&&R.onPick(it,ok);const n=$('[data-a=mcn]');n.disabled=false;n.textContent='Tiếp theo';n.focus({preventScroll:true});$('#mw').scrollIntoView({block:'nearest'})}
 function mcNext(){stopAu();R.i++;if(R.i<R.items.length)return mcDraw();R.onEnd(R)}

@@ -99,8 +99,17 @@ function auLoad(t){
  if(auT!==t&&window.AUGET&&!AUU[t]){auT=t;AU.pause();AU.removeAttribute('src');AU.load();toast('Đang tải file nghe, chờ chút nhé.');
   AUGET(t).then(b=>{AUU[t]=AUU[t]||URL.createObjectURL(b);if(auT===t&&!AU.getAttribute('src'))AU.src=AUU[t]}).catch(()=>{if(auT===t)auT=0;toast('Chưa tải được file nghe. Kiểm tra mạng rồi bấm lại.')});return}
  if(auT!==t){const u=auUrl(t);if(!u)return;AU.src=u;auT=t}}
-function playSeg(t,s,e,cb){auLoad(t);const seg=auSeg=[s,e];auCb=cb||null;const go=()=>{if(auSeg!==seg)return;AU.currentTime=s;AU.playbackRate=S.set.rate||1;AU.play().catch(()=>toast('Không mở được âm thanh. Bấm nghe lại nhé.'))};if(AU.readyState>=1)go();else AU.addEventListener('loadedmetadata',go,{once:true})}
-function stopAu(){AU.pause();auSeg=null;auCb=null;if(TTS)speechSynthesis.cancel()}
+function playSeg(t,s,e,cb){auTok=null;auLoad(t);const seg=auSeg=[s,e];auCb=cb||null;const go=()=>{if(auSeg!==seg)return;AU.currentTime=s;AU.playbackRate=S.set.rate||1;AU.play().catch(()=>toast('Không mở được âm thanh. Bấm nghe lại nhé.'))};if(AU.readyState>=1)go();else AU.addEventListener('loadedmetadata',go,{once:true})}
+/* Tải hình trước. Giữ lại đối tượng hình để lúc hiện ra là có ngay */
+const PIC={};let auTok=null;
+const pre=i=>{if(!PIC[i]){const m=new Image();m.src=IM(i);PIC[i]={m,p:m.decode().then(()=>1,()=>{delete PIC[i];return 0})}}return PIC[i].p};
+async function preAll(l){for(const i of l)await pre(i)}
+const unitPics=us=>[...new Set(us.flatMap(u=>u.p===1?[qOf(u.t,u.ns[0]).img]:u.g&&u.g.img?u.g.img:[]))];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* Chờ hình hiện ra, cho nhìn 1 giây, rồi mới đọc */
+function playPic(im,t,s,e){const k=auTok={},b=$('.pic'),sh=()=>{if(b)b.classList.remove('ld')};if(b&&!$('img',b).complete)b.classList.add('ld');auLoad(t);
+ Promise.race([pre(im),wait(15e3)]).then(()=>{sh();return wait(1e3)}).then(()=>{if(auTok===k)playSeg(t,s,e)})}
+function stopAu(){auTok=null;AU.pause();auSeg=null;auCb=null;if(TTS)speechSynthesis.cancel()}
 setInterval(()=>{if(auSeg&&!AU.paused&&AU.currentTime>=auSeg[1]){AU.pause();const c=auCb;auCb=null;c&&c()}const r=$('#pr');if(r&&auSeg&&document.activeElement!==r){r.value=Math.max(0,Math.min(1000,(AU.currentTime-auSeg[0])/(auSeg[1]-auSeg[0])*1000));}const b=$('#pb');if(b){const s=AU.paused?'play':'pause';if(b.dataset.s!==s){b.dataset.s=s;b.innerHTML=ic(s);b.setAttribute('aria-label',s==='play'?'Nghe':'Dừng')}}},60);
 AU.addEventListener('error',()=>{if(AU.src)toast('Không mở được file nghe.')});
 /* ===== Lộ trình ===== */
