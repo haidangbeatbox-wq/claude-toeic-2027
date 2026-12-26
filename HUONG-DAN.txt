@@ -1,0 +1,20 @@
+﻿HỌC TOEIC 550 - CÁCH DÙNG
+
+1. Giải nén file ZIP (chuột phải, chọn Extract All).
+2. Bấm đúp CAI-VAO-O-D.bat. Trang tự chép vào D:\HocTOEIC550 rồi mở lên.
+   Nếu Windows hiện cảnh báo màu xanh: bấm More info, rồi Run anyway.
+   Hoặc tự kéo cả thư mục vào ổ D rồi bấm đúp index.html.
+3. Lần sau: bấm đúp "Hoc TOEIC 550" ngoài màn hình, hoặc D:\HocTOEIC550\index.html.
+
+HỌC THẾ NÀO
+- Mỗi ngày mở trang, bấm nút xanh to nhất. Trang tự đưa bài.
+- Nên dùng Chrome hoặc Edge, và luôn dùng một trình duyệt, vì tiến độ lưu trong trình duyệt đó.
+- Đừng dùng chế độ ẩn danh. Đừng xóa dữ liệu trình duyệt.
+- Mỗi tuần vào Cài đặt, bấm "Tải file lưu" để giữ tiến độ.
+- Không cần mạng.
+- Ngày thi đang đặt là 20/1/2027, mỗi ngày 2 tiếng. Đổi trong Cài đặt.
+- Test 3 để dành tới cuối, vì đó là đề đo điểm thật.
+
+LƯU Ý
+- Điểm trong trang là điểm ước lượng, có thể lệch khoảng 50 điểm so với thi thật.
+- Đề và file nghe thuộc bản quyền ETS. Chỉ tự học trên máy mình, đừng đăng lên mạng.

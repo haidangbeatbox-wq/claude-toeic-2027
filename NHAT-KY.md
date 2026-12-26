@@ -1,0 +1,44 @@
+# Nhật ký làm trang
+
+## Mục tiêu
+
+- Trang cho người mất gốc, khoảng 150/990, học xong 3 test thì nhắm 550.
+- Dễ nhìn, mở trên máy ở ổ D, không cần mạng.
+
+## 26/12/2026: bản đầu
+
+1. **Lấy dữ liệu.** Đọc đề, đáp án và lời thoại từ PDF. Đối chiếu đáp án đủ 200 câu mỗi test.
+2. **Viết phần tiếng Việt.** Dịch và giải thích 600 câu, soạn 18 bài nền tảng và 356 từ.
+3. **Cắt phần nghe.** Tìm mốc thời gian từng câu trong file nghe, để bấm là phát đúng câu.
+4. **Dựng trang.** Lộ trình từng bước, câu sai làm lại tới khi đúng, ôn cách ngày, thi thử bấm giờ, cổng 550.
+5. **Thử.** Chạy đủ 7 Part, thi thử, điện thoại, nền tối, lưu và nạp tiến độ.
+
+Lỗi đã sửa:
+
+- Part 2 của Test 3 bị lệch số câu 7 đến 9.
+- Một hình ở Test 2 (câu 62) cắt nhầm chỗ.
+- Nạp file lưu xong thì tiến độ lại mất.
+- Hình bài đọc Part 6 và 7 bị thu nhỏ, và bị trôi mất khi thi.
+
+## 26/12/2026: gộp một file
+
+- Cả trang nằm trong một file HTML khoảng 70 MB, bấm đúp là chạy.
+- File nghe nén nhỏ lại. Đã kiểm tra mốc từng câu không bị lệch.
+
+## 26/12/2026: thêm ngày thi
+
+- Mặc định thi ngày 20/1/2027, mỗi ngày 2 tiếng. Đổi được trong **Cài đặt**.
+- Khi còn từ 45 ngày trở xuống, 12 bước khó hoặc tốn giờ chuyển sang "Làm thêm nếu còn giờ".
+- Thi thử Test 3 được đặt trước ngày thi 5 ngày, để kịp sửa.
+- Trang chính báo hôm nay còn bao nhiêu phút bài mới, và báo khi bị trễ.
+
+## Cách trang quyết định
+
+- Bài nền tảng: đúng từ 80% mới qua.
+- Câu sai: hỏi lại sau 1, 3 và 7 ngày. Từ vựng: 1, 3, 7, 16 và 35 ngày.
+- Điểm ước lượng chỉ tính lần chọn đầu tiên và không xem gợi ý.
+- Cổng 550: Test 3 lần đầu từ 550 là qua. Thi lại đề cũ thì cần từ 700, vì đã nhớ một phần.
+
+## Chưa làm
+
+- Chưa thử `CAI-VAO-O-D.bat` trên máy Windows thật.

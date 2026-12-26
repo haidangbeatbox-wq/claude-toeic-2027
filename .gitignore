@@ -1,0 +1,11 @@
+# Bản quyền ETS: không đưa lên repo công khai
+/data/test*.js
+/audio/
+/img/
+/HocTOEIC550.html
+*.mp3
+*.pdf
+*.zip
+
+# File lưu tiến độ học của riêng mình
+/*.json
