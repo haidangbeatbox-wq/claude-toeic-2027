@@ -54,6 +54,14 @@ Lỗi đã sửa:
 - Ngày thi thử Test 3 cố định 15/1/2027. Tới ngày là trang mở bài thi, dù bài khác chưa xong.
 - Thi thử xong thì sửa câu sai trước, rồi mới học tiếp phần còn lại.
 
+## 26/12/2026: lộ trình bám đề
+
+- Bỏ chặng nền tảng học riêng. Ngày đầu đã làm câu thật của Test 1.
+- Part 5 của Test 1 xếp theo dạng: học danh từ xong làm ngay câu 101, 112, 119, rồi mới sang dạng khác.
+- Mỗi bài ghi dạng đó nằm ở câu nào trong đề. Mỗi từ vựng kèm câu có từ đó trong đề.
+- Test 3 chỉ ghi là có, không cho xem câu, để giữ đề đo điểm thật.
+- Bước cũ đã làm vẫn được tính.
+
 ## Cách trang quyết định
 
 - Bài nền tảng: đúng từ 80% mới qua.

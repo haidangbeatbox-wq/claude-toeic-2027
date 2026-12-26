@@ -1,7 +1,6 @@
 'use strict';
 const app=$('#app');
 const HINT={n:'Chỗ trống cần DANH TỪ. Nhìn đuôi: -tion, -ment, -ness, -er...',adj:'Chỗ trống cần TÍNH TỪ. Nhìn đuôi: -ful, -ive, -able, -ous...',adv:'Chỗ trống cần TRẠNG TỪ. Tìm đuôi -ly.',v:'Tìm động từ chính. Xem chủ ngữ số ít hay số nhiều.',dt:'Câu về đại từ. Nhìn từ ngay sau chỗ trống: danh từ thì chọn my/his/its/their.',thi:'Câu về thì. Tìm từ chỉ thời gian: last, next, since...',bd:'Chủ ngữ tự làm hay ĐƯỢC làm? Được làm thì be + V-ed.',gt:'Câu về giới từ. Nhìn từ ngay sau: giờ, ngày, nơi chốn?',lt:'Câu về từ nối. Phía sau là câu hay chỉ là danh từ?',qh:'Trước chỗ trống là người, vật hay nơi chốn?',vt:'Sau động từ này cần to V, V-ing hay động từ gốc?',tv:'Câu về nghĩa của từ. Thử thay từng từ vào xem hợp nghĩa không.',cau:'Chọn cả câu. Đọc câu ngay trước và câu ngay sau chỗ trống.',tn:'Hai câu trước và sau: cùng ý, ngược ý, hay là kết quả?'};
-const T2L={};LESSONS.forEach(l=>l.tags.forEach(t=>T2L[t]=l.id));
 let KH=null;/* phím tắt của màn hình hiện tại */
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||$('#dlg').open)return;KH&&KH(e)});
 function focusMode(on){document.body.classList.toggle('focus',on);if(!on)KH=null}
@@ -64,7 +63,7 @@ function endScreen(o){KH=null;const nx=nextStep(),pc=o.fn?Math.round(o.f/o.fn*10
  <div class="row">${nx?`<a class="btn p big" href="#/step/${nx.id}">Học tiếp: ${esc(nx.name)}</a>`:''}<a class="btn" href="#/">Về trang chính</a></div></div>`}
 /* ============ BÀI NỀN TẢNG ============ */
 function openLesson(lid,sid){const l=LI[lid];focusMode(true);KH=null;
- app.innerHTML=topBar(0,'Đọc bài')+`<div class="ses"><div><h1>${esc(l.t)}</h1><p class="dim">${esc(l.why)}</p></div><div class="ls">${l.b.map(b=>b[0]==='k'?`<p class="k">${esc(b[1])}</p>`:b[0]==='e'?`<div class="e"><b>${esc(b[1])}</b><span class="vi">${esc(b[2])}</span></div>`:`<p>${esc(b[1])}</p>`).join('')}</div></div><div class="foot"><div class="in"><span class="dim sm">${l.qz.length} câu, đúng từ 80% là qua</span><button class="btn p" data-a="quiz">Làm bài tập nhỏ</button></div></div>`;
+ app.innerHTML=topBar(0,'Đọc bài')+`<div class="ses"><div><h1>${esc(l.t)}</h1><p class="dim">${esc(l.why)}</p></div>${lesInTest(l.id)}<div class="ls">${l.b.map(b=>b[0]==='k'?`<p class="k">${esc(b[1])}</p>`:b[0]==='e'?`<div class="e"><b>${esc(b[1])}</b><span class="vi">${esc(b[2])}</span></div>`:`<p>${esc(b[1])}</p>`).join('')}</div></div><div class="foot"><div class="in"><span class="dim sm">${l.qz.length} câu, đúng từ 80% là qua</span><button class="btn p" data-a="quiz">Làm bài tập nhỏ</button></div></div>`;
  R={kind:'lz',l,sid};scrollTo(0,0)}
 function quizStart(items,o){R={kind:'mc',items,i:0,ok:0,miss:[],...o};mcDraw()}
 function mcDraw(){const it=R.items[R.i];R.pk=null;R.done=false;
@@ -82,8 +81,8 @@ function mcVoc(i,rev){const v=VOCAB[i];const pool=VOCAB.filter((x,j)=>j!==i&&x[2
  return{i,q:listen?'Nghe và chọn nghĩa':rev==='r'?v[3]:v[1],o:os.map(x=>rev==='r'?x[1]:x[3]),a:os.indexOf(v),say:rev==='r'?null:v[1],auto:rev!=='r',why:`<b style="display:inline">${esc(v[1])}</b> = ${esc(v[3])}. ${esc(v[4])} <span class="vi">(${esc(v[5])})</span>`}}
 function startVoc(s,b,sid){const ws=vocBatch(s,b);focusMode(true);
  const chunks=[];for(let i=0;i<ws.length;i+=5)chunks.push(ws.slice(i,i+5));R={kind:'vc',chunks,c:0,j:0,title:VSET[s]+', phần '+(b+1),sid,n:ws.length};vcDraw()}
-function vcDraw(){const w=R.chunks[R.c][R.j],v=VOCAB[w],k=R.c*5+R.j;KH=e=>{if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();vcNext()}};
- app.innerHTML=topBar(k/R.n*100,(k+1)+'/'+R.n)+`<div class="ses"><h2>${esc(R.title)}</h2><div class="fc"><button class="say" data-say="${esc(v[1])}" aria-label="Nghe từ">${ic('say')}</button><div class="wd">${esc(v[1])}</div><div class="dim sm">${POS[v[2]]||v[2]}</div><div class="mn">${esc(v[3])}</div><p><b class="b">${esc(v[4])}</b><br><span class="vi">${esc(v[5])}</span></p><button class="lnk" data-say="${esc(v[4])}">Nghe ví dụ</button></div><p class="dim">Đọc to từ này 3 lần rồi bấm tiếp. Cứ 5 từ sẽ kiểm tra một lần.</p></div><div class="foot"><div class="in"><span></span><button class="btn p" data-a="vcn">Tiếp theo</button></div></div>`;say(v[1]);scrollTo(0,0)}
+function vcDraw(){const w=R.chunks[R.c][R.j],v=VOCAB[w],k=R.c*5+R.j,it=vocInTest(v);KH=e=>{if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();vcNext()}};
+ app.innerHTML=topBar(k/R.n*100,(k+1)+'/'+R.n)+`<div class="ses"><h2>${esc(R.title)}</h2><div class="fc"><button class="say" data-say="${esc(v[1])}" aria-label="Nghe từ">${ic('say')}</button><div class="wd">${esc(v[1])}</div><div class="dim sm">${POS[v[2]]||v[2]}</div><div class="mn">${esc(v[3])}</div><p><b class="b">${esc(v[4])}</b><br><span class="vi">${esc(v[5])}</span></p><button class="lnk" data-say="${esc(v[4])}">Nghe ví dụ</button></div>${it?`<div class="note"><p><b class="b">${it.loc}</b>${it.en?`<br>${esc(it.en)}<br><span class="vi">${esc(it.vi)}</span>`:''}</p></div>`:''}<p class="dim">Đọc to từ này 3 lần rồi bấm tiếp. Cứ 5 từ sẽ kiểm tra một lần.</p></div><div class="foot"><div class="in"><span></span><button class="btn p" data-a="vcn">Tiếp theo</button></div></div>`;say(v[1]);scrollTo(0,0)}
 function vcNext(){const r=R;r.j++;if(r.j<r.chunks[r.c].length)return vcDraw();
  const run=its=>quizStart(its,{title:'Kiểm tra '+r.chunks[r.c].length+' từ vừa học',onPick(it,ok){r.bad=r.bad||{};if(!ok)r.bad[it.i]=1},onEnd(q){if(q.miss.length)return run(q.miss.map(m=>mcVoc(m.i)));
   r.c++;r.j=0;if(r.c<r.chunks.length){R=r;return vcDraw()}

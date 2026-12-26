@@ -105,19 +105,26 @@ setInterval(()=>{if(auSeg&&!AU.paused&&AU.currentTime>=auSeg[1]){AU.pause();cons
 AU.addEventListener('error',()=>{if(AU.src)toast('Không mở được file nghe.')});
 /* ===== Lộ trình ===== */
 const LI={};LESSONS.forEach(l=>LI[l.id]=l);
+const T2L={};LESSONS.forEach(l=>l.tags.forEach(t=>T2L[t]=l.id));
 const STEPS=[];
 (function(){
 const add=o=>STEPS.push(o);
-const L=x=>add({id:'L-'+x,k:'lesson',les:x,st:0,name:LI[x].t,sub:LI[x].why,min:14});
+const L=(x,st)=>add({id:'L-'+x,k:'lesson',les:x,st,name:LI[x].t,sub:LI[x].why,min:14});
 const V=(s,b,st)=>{const c=vocBatch(s,b).length;add({id:`V-${s}-${b}`,k:'voc',s,b,st,name:`${VSET[s]}, phần ${b+1}`,sub:c+' từ',min:15})};
-const o0=['start','V','word','sent','V','noun','adj','V','adv','pron','V','tense','passive','V','tov','prep','V','conj','rel','agree','p1','p2','p34','p67'];let b=0;o0.forEach(x=>x==='V'?V(0,b++,0):L(x));
 const chunk=(t,p,ks)=>{const us=UNITS[t].filter(u=>u.p===p);const r=[];let i=0;ks.forEach(k=>{r.push(us.slice(i,i+k));i+=k});return r};
 for(const t of [1,2]){
- const C={1:chunk(t,1,[6]),2:chunk(t,2,[8,8,9]),3:chunk(t,3,[3,3,3,2,2]),4:chunk(t,4,[3,3,2,2]),5:chunk(t,5,[10,10,10]),6:chunk(t,6,[2,2]),7:chunk(t,7,[3,3,3,3,1,1,1])};
+ const C={1:chunk(t,1,[6]),2:chunk(t,2,[8,8,9]),3:chunk(t,3,[3,3,3,2,2]),4:chunk(t,4,[3,3,2,2]),5:t===1?[]:chunk(t,5,[10,10,10]),6:chunk(t,6,[2,2]),7:chunk(t,7,[3,3,3,3,1,1,1])};
  const M={1:10,2:18,3:22,4:20,5:18,6:18,7:25},cnt={};
  const Q=p=>{const i=cnt[p]=(cnt[p]||0)+1,us=C[p][i-1],a=us[0].ns[0],z=us[us.length-1].ns.slice(-1)[0];add({id:`Q-${t}-${p}-${i}`,k:'q',t,p,units:us,st:t,name:PN[p]+(C[p].length>1?`, phần ${i}`:''),sub:`Câu ${a} đến ${z}`,min:M[p]})};
  const SH=(i,p)=>{const gs=TESTS[t].g.filter(g=>g.p<5).slice(i*8,i*8+8);add({id:`S-${t}-${i}`,k:'shadow',t,gs,st:t,name:`Nghe và đọc theo, phần ${i+1}`,sub:gs.length+' đoạn đã học',min:25})};
- [V.bind(0,t,0,t),1,2,5,V.bind(0,t,1,t),2,5,2,V.bind(0,t,2,t),5,3,6,3,V.bind(0,t,3,t),3,6,3,7,3,()=>SH(0),7,4,7,4,()=>SH(1),7,4,7,4,7,()=>SH(2),7].forEach(x=>typeof x==='number'?Q(x):x());
+ /* Part 5 của Test 1 xếp theo dạng: học dạng nào, làm câu dạng đó. old = các bước cũ chứa những câu này */
+ const G=(x,name,ls,from=0,to=99)=>{const us=UNITS[1].filter(u=>u.p===5&&ls.includes(T2L[qOf(1,u.ns[0]).tag])).slice(from,to),ns=us.map(u=>u.ns[0]);add({id:'G-1-'+x,k:'q',t:1,p:5,units:us,st:1,name:'Làm câu thật: '+name,sub:'Test 1, câu '+ns.join(', '),min:Math.max(5,ns.length*2),old:[...new Set(ns.map(n=>'Q-1-5-'+Math.ceil((n-100)/10)))]})};
+ const run=o=>o.forEach(x=>typeof x==='number'?Q(x):x()),v=(a,b)=>()=>V(a,b,t),l=x=>()=>L(x,t);
+ if(t===1){const n0=STEPS.length;
+  run([l('start'),v(0,0),l('p1'),1,l('word'),l('sent'),v(0,1),l('noun'),()=>G('noun','danh từ',['noun']),l('p2'),2,l('adj'),()=>G('adj','tính từ',['adj']),v(0,2),l('adv'),()=>G('adv','trạng từ',['adv']),2,l('pron'),l('prep'),()=>G('prep','đại từ, giới từ',['pron','prep']),v(0,3),l('conj'),()=>G('conj','liên từ',['conj']),2,v(0,4),l('rel'),l('passive'),()=>G('rel','who/which và bị động',['rel','passive']),v(0,5)]);
+  STEPS.slice(n0).forEach(s=>s.st=0);
+  run([v(1,0),l('p34'),3,v(1,1),()=>G('tv1','từ vựng, phần 1',['p67'],0,5),3,v(1,2),l('tense'),l('p67'),6,3,v(1,3),()=>G('tv2','từ vựng, phần 2',['p67'],5),3,6,7,3,()=>SH(0),7,4,7,4,()=>SH(1),7,4,7,4,7,()=>SH(2),7])}
+ else run([v(2,0),1,2,l('agree'),l('tov'),5,v(2,1),2,5,2,v(2,2),5,3,6,3,v(2,3),3,6,3,7,3,()=>SH(0),7,4,7,4,()=>SH(1),7,4,7,4,7,()=>SH(2),7]);
  if(t===2)add({id:'SYN',k:'syn',st:2,name:'Cặp từ cùng nghĩa hay ra thi',sub:SYN.length+' cặp',min:12});
  add({id:'C-'+t,k:'clear',t,st:t,name:`Dọn sạch câu sai Test ${t}`,sub:'Làm lại tới khi đúng hết',min:40});
  if(t===2)add({id:'E-1',k:'exam',t:1,st:2,name:'Tập thi bấm giờ bằng Test 1',sub:'2 tiếng, để quen tốc độ',min:125});
@@ -128,8 +135,8 @@ add({id:'E-3',k:'exam',t:3,st:3,name:'Thi thật với Test 3',sub:'2 tiếng, �
 add({id:'C-3',k:'clear',t:3,st:3,name:'Sửa hết câu sai Test 3',sub:'Có giải thích từng câu',min:150});
 add({id:'GATE',k:'gate',st:3,name:'Cổng cuối',sub:'Đạt điểm mục tiêu mới qua',min:0});
 })();
-const STG=['Nền tảng','Test 1: học kèm','Test 2: tự làm rồi xem giải','Test 3: thi thật','Làm thêm nếu còn giờ'];
-const STGD=['Từ con số không: từ loại, câu, thì, cách nghe.','Mỗi lần vài câu. Có dịch, có gợi ý, có giải thích.','Làm trước, xem giải sau. Cuối chặng tập thi bấm giờ.','Đo điểm thật. Chưa đủ điểm mục tiêu thì sửa tiếp cho tới khi đạt.','Phần khó, tốn giờ mà ít điểm. Sắp thi nên để sau, không bắt buộc.'];
+const STG=['Test 1: học dạng nào, làm câu đó','Test 1: nghe dài và đọc hiểu','Test 2: tự làm rồi xem giải','Test 3: thi thật','Làm thêm nếu còn giờ'];
+const STGD=['Mỗi bài học xong là làm ngay câu dạng đó trong đề.','Mỗi lần vài câu. Có dịch, có gợi ý, có giải thích.','Làm trước, xem giải sau. Cuối chặng tập thi bấm giờ.','Đo điểm thật. Chưa đủ điểm mục tiêu thì sửa tiếp cho tới khi đạt.','Phần khó, tốn giờ mà ít điểm. Sắp thi nên để sau, không bắt buộc.'];
 /* Có ngày thi gần: phần khó dời ra làm thêm, thi thử Test 3 trước ngày thi 5 ngày */
 const OPT=new Set(['Q-1-7-5','Q-1-7-6','Q-1-7-7','Q-2-7-5','Q-2-7-6','Q-2-7-7','Q-2-3-5','S-1-2','S-2-1','S-2-2','V-3-2','V-3-3','E-2']);
 const daysTo=x=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(x||'');return m?Math.floor(Date.UTC(+m[1],m[2]-1,+m[3])/864e5)-dayNo():null};
@@ -152,7 +159,7 @@ function pace(){
  const left=L.filter(s=>!stepDone(s)).reduce((a,s)=>a+s.min,0),td=L.filter(s=>S.done[s.id]===dayNo()).reduce((a,s)=>a+s.min,0);
  const need=Math.ceil((left+td)/end);
  return{d,m,pre,left,td,need,due:mockDue(),rest:Math.max(0,need-td),mock:dayPlus(Math.max(0,m)),late:need>S.set.goal-REV()}}
-function stepDone(s){if(s.k==='gate')return !!passed();if(s.k==='exam')return S.exams.some(e=>e.t===s.t);if(s.k==='clear'){if(s.t===3&&!S.exams.some(e=>e.t===3))return false;return !!S.done[s.id]||false}return !!S.done[s.id]}
+function stepDone(s){if(s.k==='gate')return !!passed();if(s.k==='exam')return S.exams.some(e=>e.t===s.t);if(s.k==='clear'){if(s.t===3&&!S.exams.some(e=>e.t===3))return false;return !!S.done[s.id]||false}return !!S.done[s.id]||!!s.old&&s.old.every(x=>S.done[x])}
 function nextStep(){
  /* Tới ngày thi thử thì thi, dù bài chưa xong. Thi xong thì sửa câu sai trước. */
  if(mockDue())return stepById('E-3');
@@ -162,3 +169,24 @@ const isOpen=s=>{if(S.set.unlock||stepDone(s))return true;return isOpt(s)||nextS
 const stepById=x=>STEPS.find(s=>s.id===x);
 function finishStep(sid){if(!S.done[sid])S.done[sid]=dayNo();save()}
 function eta(){const left=REQ().filter(s=>!stepDone(s)).reduce((a,s)=>a+s.min,0);const per=Math.max(15,S.set.goal-REV());const d=new Date();d.setDate(d.getDate()+Math.ceil(left/per));return{left,date:d,days:Math.ceil(left/per)}}
+/* ===== Bám đề: dạng này, từ này nằm ở câu nào trong đề ===== */
+const lesNs=(t,x)=>TESTS[t].q.filter(q=>(q.p===5||q.p===6)&&T2L[q.tag]===x).map(q=>q.n);
+function lesInTest(x){const g=TGT().p,mt=n=>` Muốn ${TG()} cần đúng khoảng ${n} câu.`;
+ const pt={p1:'Part 1: mỗi đề 6 câu, từ câu 1 đến câu 6.'+mt(g[1]),p2:'Part 2: mỗi đề 25 câu, từ câu 7 đến câu 31.'+mt(g[2]),p34:'Part 3 và 4: mỗi đề 69 câu, từ câu 32 đến câu 100.'+mt(g[3]+g[4]),p67:'Part 6 và 7: mỗi đề 70 câu, từ câu 131 đến câu 200.'+mt(g[6]+g[7])}[x];
+ if(pt)return `<div class="note"><p><b class="b">Trong đề</b><br>${pt}</p></div>`;
+ const a=lesNs(1,x),b=lesNs(2,x),c=lesNs(3,x).length;if(!a.length&&!b.length)return '';
+ const f=(t,n)=>n.length?`Test ${t} có ${n.length} câu (${n.join(', ')})`:'';
+ const q=[[1,a],[2,b]].flatMap(([t,n])=>n.filter(k=>k<131).map(k=>[t,qOf(t,k)]))[0];
+ return `<div class="note"><p><b class="b">Trong đề của bạn</b><br>${[f(1,a),f(2,b),c?`Test 3 có ${c} câu`:''].filter(Boolean).join('. ')}.</p>${q?`<p style="margin-top:.6rem"><b class="b">Ví dụ câu ${q[1].n}, Test ${q[0]}:</b> ${esc(q[1].q)}<br>${q[1].o.map((o,i)=>'ABCD'[i]+'. '+esc(o)).join(' &nbsp; ')}</p>`:''}</div>`}
+/* Câu có từ v trong đề. Test 1 cho xem luôn; Test 2 chỉ cho xem câu đã làm; Test 3 chỉ nói là có, để không lộ đề. */
+function vocInTest(v){
+ const w=v[1].toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),r=new RegExp('(^|[^a-z])('+(/e$/.test(w)?w.slice(0,-1)+'(e|es|ed|ing)':w+'(s|es|d|ed|ing)?')+')(?![a-z])','i');
+ const cl=x=>x.replace(/\{[\d,]+ ([^}]*)\}/g,'$1'),best=[];let loc='';
+ for(const t of v[0]===2?[2,1,3]:v[0]===3?[3,1,2]:[1,2,3]){const T=TESTS[t],ok=n=>t===1||(t===2&&S.first[id(t,n)]!==undefined);
+  const hit=(n,x,vi)=>{if(!x||!r.test(cl(x)))return;if(!loc)loc=t===3?'Có trong Test 3':`Có trong Test ${t}, câu ${n}`;if(vi&&ok(n)&&x.length<=230&&x.split(' ').length>3)best.push([t,n,cl(x),vi])};
+  T.q.forEach(q=>{if(q.p===2)hit(q.n,q.q,q.vq);if(q.p===1)hit(q.n,q.o[q.a],q.vo[q.a])});
+  T.g.forEach(g=>(g.lines||[]).forEach(l=>hit(g.n,l[1],l[2])));
+  T.q.forEach(q=>{if(q.p!==2)hit(q.n,(q.q||'')+' '+q.o.join(' '))});
+  if(best.length)break}
+ const b=best.sort((x,y)=>x[2].length-y[2].length)[0];
+ return b?{loc:`Trong Test ${b[0]}, ${b[1]>31?'đoạn từ câu':'câu'} ${b[1]}`,en:b[2],vi:b[3]}:loc?{loc}:null}

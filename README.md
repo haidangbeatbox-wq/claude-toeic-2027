@@ -7,7 +7,7 @@ Trang web học TOEIC cho người mất gốc, mục tiêu 600 điểm (đổi 
 | Mục | Nội dung |
 |---|---|
 | `index.html`, `css/`, `js/` | Trang học |
-| `data/learn.js` | 18 bài nền tảng, 356 từ vựng, 32 cặp từ cùng nghĩa |
+| `data/learn.js` | 18 bài ngữ pháp và mẹo, 356 từ vựng, 32 cặp từ cùng nghĩa |
 | `CAI-VAO-O-D.bat` | Chép trang vào `D:\HocTOEIC550` rồi mở lên |
 | `tools/gop-1-file.py` | Gộp cả trang thành một file HTML |
 | `NHAT-KY.md` | Quá trình làm trang |
