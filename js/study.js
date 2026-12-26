@@ -60,7 +60,7 @@ function nextU(){R.i++;if(R.i<R.q.length)return loadU();stopAu();
   app.innerHTML=topBar(100,'')+`<div class="ses"><h1>Còn ${n} câu sai</h1><p>Làm lại ngay cho nhớ. Đúng hết mới qua được bước này. Bạn vừa xem giải thích rồi, làm lại sẽ dễ hơn.</p><div><button class="btn p big" data-a="redo">Làm lại ${n} câu</button></div></div>`;return}
  const o=R;R=null;if(o.sid)delete S.ses[o.sid];o.onDone&&o.onDone(o);save();endScreen(o)}
 function endScreen(o){KH=null;const nx=nextStep(),pc=o.fn?Math.round(o.f/o.fn*100):100;
- app.innerHTML=`<div class="ses"><h1>${o.head||'Xong bước này!'}</h1>${o.fn?`<div class="score"><span>Đúng ngay lần đầu</span><b>${o.f}/${o.fn}</b><span>${pc>=60?'Mức này đủ cho mục tiêu 550.':'Chưa tới 60%. Không sao, câu sai đã vào sổ và sẽ quay lại.'}</span></div>`:''}${o.extra||''}
+ app.innerHTML=`<div class="ses"><h1>${o.head||'Xong bước này!'}</h1>${o.fn?`<div class="score"><span>Đúng ngay lần đầu</span><b>${o.f}/${o.fn}</b><span>${pc>=65?'Mức này khá tốt, giữ đều nhé.':'Chưa tới 65%. Không sao, câu sai đã vào sổ và sẽ quay lại.'}</span></div>`:''}${o.extra||''}
  <div class="row">${nx?`<a class="btn p big" href="#/step/${nx.id}">Học tiếp: ${esc(nx.name)}</a>`:''}<a class="btn" href="#/">Về trang chính</a></div></div>`}
 /* ============ BÀI NỀN TẢNG ============ */
 function openLesson(lid,sid){const l=LI[lid];focusMode(true);KH=null;

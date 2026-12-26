@@ -1,6 +1,6 @@
-# Leo lên 550
+# Leo lên 600
 
-Trang web học TOEIC cho người mất gốc, mục tiêu 550 điểm. Chạy trên máy mình, không cần mạng, không cần cài gì.
+Trang web học TOEIC cho người mất gốc, mục tiêu 600 điểm (đổi được trong Cài đặt). Chạy trên máy mình, không cần mạng, không cần cài gì.
 
 ## Repo này có gì
 

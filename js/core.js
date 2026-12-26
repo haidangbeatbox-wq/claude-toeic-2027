@@ -2,15 +2,22 @@
 /* ===== Lưu tiến độ ===== */
 const KEY='toeic550';
 const fixSet=x=>{const n=Object.assign({},DEF.set,x);if(x&&!('exam' in x)&&x.goal===90)n.goal=120;return n};
-const DEF={v:1,set:{theme:'light',font:17,goal:120,unlock:false,rate:1,exam:'2027-01-20'},done:{},ses:{},first:{},wrong:{},voc:{},days:{},exams:[],run:null,start:null,shadow:{}};
+const DEF={v:1,set:{theme:'light',font:17,goal:120,unlock:false,rate:1,exam:'2027-01-20',target:600},done:{},ses:{},first:{},wrong:{},voc:{},days:{},exams:[],run:null,start:null,shadow:{}};
 let S;
 try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),window.S_SEED||JSON.parse(localStorage.getItem(KEY)||'{}'));S.set=fixSet(S.set)}catch(e){S=JSON.parse(JSON.stringify(DEF))}
+/* Mục tiêu điểm: số câu cần đúng ở mỗi phần, theo bảng quy đổi LCT, RCT bên dưới */
+const TARGETS={550:{l:61,r:57,p:{1:5,2:17,3:22,4:17,5:20,6:9,7:28}},600:{l:65,r:60,p:{1:5,2:18,3:23,4:19,5:21,6:10,7:29}},650:{l:70,r:64,p:{1:5,2:19,3:26,4:20,5:22,6:11,7:31}}};
+const TG=()=>TARGETS[S.set.target]?+S.set.target:600,TGT=()=>TARGETS[TG()];
+/* Bài đầu có ghi số câu cần đúng: điền theo mục tiêu đang chọn */
+const L0=LESSONS.find(l=>l.id==='start'),L0T=JSON.stringify(L0);
+function fillTarget(){const g=TGT(),n=g.l+g.r,m={TG:TG(),NEED:n,NL:g.l,NR:g.r,SAI:200-n,PCT:Math.round(n/2)};Object.assign(L0,JSON.parse(L0T.replace(/\{(TG|NEED|NL|NR|SAI|PCT)\}/g,(_,k)=>m[k])));document.title='Leo lên '+TG()}
+fillTarget();
 let saveWarned=false;
 /* at = lúc tiến độ đổi thật sự, để biết máy nào mới hơn */
 const bare=()=>JSON.stringify(Object.assign({},S,{at:0}));
 let lastSave=bare();
 window.S_NOW=()=>S;
-window.S_SET=d=>{S=Object.assign(JSON.parse(JSON.stringify(DEF)),d);S.set=fixSet(S.set);lastSave=bare();document.documentElement.dataset.theme=S.set.theme;document.documentElement.style.fontSize=S.set.font+'px';route()};
+window.S_SET=d=>{S=Object.assign(JSON.parse(JSON.stringify(DEF)),d);S.set=fixSet(S.set);lastSave=bare();document.documentElement.dataset.theme=S.set.theme;document.documentElement.style.fontSize=S.set.font+'px';fillTarget();route()};
 function save(){const j=bare();if(j!==lastSave){lastSave=j;S.at=Date.now();if(window.onSave)window.onSave()}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast('Trình duyệt không cho lưu tiến độ. Hãy tắt chế độ ẩn danh.')}}}
 /* ===== Tiện ích ===== */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -33,7 +40,7 @@ function say(t,slow){if(!TTS)return false;loadV();speechSynthesis.cancel();const
 /* ===== Dữ liệu đề ===== */
 const PN={1:'Part 1: Nhìn hình',2:'Part 2: Hỏi và đáp',3:'Part 3: Hội thoại',4:'Part 4: Một người nói',5:'Part 5: Điền từ',6:'Part 6: Điền đoạn văn',7:'Part 7: Đọc hiểu'};
 const PCNT={1:6,2:25,3:39,4:30,5:30,6:16,7:54};
-const PGOAL={1:5,2:17,3:22,4:17,5:20,6:9,7:28};
+
 const TAG={n:'Danh từ',adj:'Tính từ',adv:'Trạng từ',v:'Động từ, số ít số nhiều',dt:'Đại từ',thi:'Thì của động từ',bd:'Bị động',gt:'Giới từ',lt:'Liên từ',qh:'Who, which, that',vt:'To V hay V-ing',tv:'Từ vựng',cau:'Chọn câu',tn:'Từ nối'};
 const qOf=(t,n)=>TESTS[t].q[n-1];
 const id=(t,n)=>t+'-'+n;
@@ -52,7 +59,7 @@ function partStats(){const o={};for(let p=1;p<=7;p++){const a=[];for(const k in 
 function estimate(){const st=partStats();let l=0,r=0;for(let p=1;p<=7;p++){if(st[p].n<Math.min(10,PCNT[p]))return{st,ready:false};const x=st[p].r/st[p].n*PCNT[p];p<5?l+=x:r+=x}return{st,ready:true,...scoreOf(l,r)}}
 function tagStats(){const o={};for(const k in S.first){const[t,n]=k.split('-').map(Number);if(n<101||n>146||S.first[k].h)continue;const g=qOf(t,n).tag;(o[g]=o[g]||{r:0,n:0}).n++;S.first[k].r&&o[g].r++}return o}
 const bestExam=()=>S.exams.reduce((a,b)=>!a||b.total>a.total?b:a,null);
-function passed(){const f=S.exams.find(e=>e.t===3&&e.first);if(f&&f.total>=550)return f;return S.exams.find(e=>!e.first&&e.total>=700&&f)||null}
+function passed(){const f=S.exams.find(e=>e.t===3&&e.first);if(f&&f.total>=TG())return f;return S.exams.find(e=>!e.first&&e.total>=TG()+150&&f)||null}
 /* ===== Sổ câu sai: hẹn lại sau 1, 3, 7 ngày ===== */
 const GAP=[1,3,7];
 function addWrong(k,later){S.wrong[k]={b:0,due:dayNo()+(later?1:0),seen:0}}
@@ -118,10 +125,10 @@ for(const t of [1,2]){
 for(let i=0;i<4;i++)V(3,i,3);
 add({id:'E-3',k:'exam',t:3,st:3,name:'Thi thật với Test 3',sub:'2 tiếng, đề chưa thấy bao giờ',min:125});
 add({id:'C-3',k:'clear',t:3,st:3,name:'Sửa hết câu sai Test 3',sub:'Có giải thích từng câu',min:150});
-add({id:'GATE',k:'gate',st:3,name:'Cổng 550',sub:'Phải đạt từ 550 mới qua',min:0});
+add({id:'GATE',k:'gate',st:3,name:'Cổng cuối',sub:'Đạt điểm mục tiêu mới qua',min:0});
 })();
 const STG=['Nền tảng','Test 1: học kèm','Test 2: tự làm rồi xem giải','Test 3: thi thật','Làm thêm nếu còn giờ'];
-const STGD=['Từ con số không: từ loại, câu, thì, cách nghe.','Mỗi lần vài câu. Có dịch, có gợi ý, có giải thích.','Làm trước, xem giải sau. Cuối chặng tập thi bấm giờ.','Đo điểm thật. Chưa tới 550 thì sửa tiếp cho tới khi đạt.','Phần khó, tốn giờ mà ít điểm. Sắp thi nên để sau, không bắt buộc.'];
+const STGD=['Từ con số không: từ loại, câu, thì, cách nghe.','Mỗi lần vài câu. Có dịch, có gợi ý, có giải thích.','Làm trước, xem giải sau. Cuối chặng tập thi bấm giờ.','Đo điểm thật. Chưa đủ điểm mục tiêu thì sửa tiếp cho tới khi đạt.','Phần khó, tốn giờ mà ít điểm. Sắp thi nên để sau, không bắt buộc.'];
 /* Có ngày thi gần: phần khó dời ra làm thêm, thi thử Test 3 trước ngày thi 5 ngày */
 const OPT=new Set(['Q-1-7-5','Q-1-7-6','Q-1-7-7','Q-2-7-5','Q-2-7-6','Q-2-7-7','Q-2-3-5','S-1-2','S-2-1','S-2-2','V-3-2','V-3-3']);
 const examIn=()=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(S.set.exam||'');return m?Math.floor(Date.UTC(+m[1],m[2]-1,+m[3])/864e5)-dayNo():null};

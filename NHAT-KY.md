@@ -42,12 +42,17 @@ Lỗi đã sửa:
 - Thêm `js/rieng.js`: trang riêng tư trên claude.ai có sẵn đề và file nghe, khỏi nạp.
 - Tiến độ ở bản đó lưu theo tài khoản, máy tính và điện thoại dùng chung.
 
+## 26/12/2026: nâng mục tiêu lên 600
+
+- Mốc 600 cần khoảng 125 câu đúng: Nghe 65, Đọc 60. Mốc 550 là 118 câu.
+- Vạch mức cần có, cổng cuối và bài đầu tính theo mục tiêu. Đổi được trong **Cài đặt**: 550, 600 hoặc 650.
+
 ## Cách trang quyết định
 
 - Bài nền tảng: đúng từ 80% mới qua.
 - Câu sai: hỏi lại sau 1, 3 và 7 ngày. Từ vựng: 1, 3, 7, 16 và 35 ngày.
 - Điểm ước lượng chỉ tính lần chọn đầu tiên và không xem gợi ý.
-- Cổng 550: Test 3 lần đầu từ 550 là qua. Thi lại đề cũ thì cần từ 700, vì đã nhớ một phần.
+- Cổng cuối: Test 3 lần đầu đạt mục tiêu là qua. Thi lại đề cũ thì cần cao hơn 150 điểm, vì đã nhớ một phần.
 
 ## Chưa làm
 
