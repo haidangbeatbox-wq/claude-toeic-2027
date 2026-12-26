@@ -1,8 +1,8 @@
 'use strict';
 /* ===== Lưu tiến độ ===== */
 const KEY='toeic550';
-const fixSet=x=>{const n=Object.assign({},DEF.set,x);if(x&&!('exam' in x)&&x.goal===90)n.goal=120;return n};
-const DEF={v:1,set:{theme:'light',font:17,goal:120,unlock:false,rate:1,exam:'2027-01-20',target:600},done:{},ses:{},first:{},wrong:{},voc:{},days:{},exams:[],run:null,start:null,shadow:{}};
+const fixSet=x=>{const n=Object.assign({},DEF.set,x);if(x&&!('mock' in x)&&[90,120].includes(x.goal))n.goal=180;return n};
+const DEF={v:1,set:{theme:'light',font:17,goal:180,unlock:false,rate:1,exam:'2027-01-20',mock:'2027-01-15',target:600},done:{},ses:{},first:{},wrong:{},voc:{},days:{},exams:[],run:null,start:null,shadow:{}};
 let S;
 try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),window.S_SEED||JSON.parse(localStorage.getItem(KEY)||'{}'));S.set=fixSet(S.set)}catch(e){S=JSON.parse(JSON.stringify(DEF))}
 /* Mục tiêu điểm: số câu cần đúng ở mỗi phần, theo bảng quy đổi LCT, RCT bên dưới */
@@ -121,6 +121,7 @@ for(const t of [1,2]){
  if(t===2)add({id:'SYN',k:'syn',st:2,name:'Cặp từ cùng nghĩa hay ra thi',sub:SYN.length+' cặp',min:12});
  add({id:'C-'+t,k:'clear',t,st:t,name:`Dọn sạch câu sai Test ${t}`,sub:'Làm lại tới khi đúng hết',min:40});
  if(t===2)add({id:'E-1',k:'exam',t:1,st:2,name:'Tập thi bấm giờ bằng Test 1',sub:'2 tiếng, để quen tốc độ',min:125});
+ if(t===2)add({id:'E-2',k:'exam',t:2,st:2,name:'Tập thi bấm giờ bằng Test 2',sub:'2 tiếng, giữ nhịp như thi thật',min:125});
 }
 for(let i=0;i<4;i++)V(3,i,3);
 add({id:'E-3',k:'exam',t:3,st:3,name:'Thi thật với Test 3',sub:'2 tiếng, đề chưa thấy bao giờ',min:125});
@@ -130,23 +131,34 @@ add({id:'GATE',k:'gate',st:3,name:'Cổng cuối',sub:'Đạt điểm mục tiê
 const STG=['Nền tảng','Test 1: học kèm','Test 2: tự làm rồi xem giải','Test 3: thi thật','Làm thêm nếu còn giờ'];
 const STGD=['Từ con số không: từ loại, câu, thì, cách nghe.','Mỗi lần vài câu. Có dịch, có gợi ý, có giải thích.','Làm trước, xem giải sau. Cuối chặng tập thi bấm giờ.','Đo điểm thật. Chưa đủ điểm mục tiêu thì sửa tiếp cho tới khi đạt.','Phần khó, tốn giờ mà ít điểm. Sắp thi nên để sau, không bắt buộc.'];
 /* Có ngày thi gần: phần khó dời ra làm thêm, thi thử Test 3 trước ngày thi 5 ngày */
-const OPT=new Set(['Q-1-7-5','Q-1-7-6','Q-1-7-7','Q-2-7-5','Q-2-7-6','Q-2-7-7','Q-2-3-5','S-1-2','S-2-1','S-2-2','V-3-2','V-3-3']);
-const examIn=()=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(S.set.exam||'');return m?Math.floor(Date.UTC(+m[1],m[2]-1,+m[3])/864e5)-dayNo():null};
+const OPT=new Set(['Q-1-7-5','Q-1-7-6','Q-1-7-7','Q-2-7-5','Q-2-7-6','Q-2-7-7','Q-2-3-5','S-1-2','S-2-1','S-2-2','V-3-2','V-3-3','E-2']);
+const daysTo=x=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(x||'');return m?Math.floor(Date.UTC(+m[1],m[2]-1,+m[3])/864e5)-dayNo():null};
+const examIn=()=>daysTo(S.set.exam);
 const rush=()=>{const d=examIn();return d!==null&&d>=0&&d<=45};
-const isOpt=s=>OPT.has(s.id)&&rush();
+/* Học từ 3 tiếng mỗi ngày thì đủ giờ làm luôn phần khó */
+const isOpt=s=>OPT.has(s.id)&&rush()&&S.set.goal<180;
 const REQ=()=>STEPS.filter(s=>!isOpt(s));
 const stepsOf=i=>i===4?STEPS.filter(isOpt):STEPS.filter(s=>s.st===i&&!isOpt(s));
 const dayPlus=n=>{const d=new Date();d.setDate(d.getDate()+n);return d};
+/* Phút ôn mỗi ngày, phần còn lại là bài mới */
+const REV=()=>S.set.goal>=180?45:25;
+/* Còn mấy ngày tới buổi thi thử: ngày tự chọn, không hợp lệ thì trước ngày thi 5 ngày */
+const mockIn=()=>{const d=examIn(),m=daysTo(S.set.mock);return m!==null&&m<=d?m:d-5};
+const mockDue=()=>rush()&&mockIn()<=0&&!S.exams.some(e=>e.t===3);
 function pace(){
  if(!rush())return null;
- const d=examIn(),pre=!S.exams.some(e=>e.t===3),end=pre?Math.max(1,d-5):Math.max(1,d);
- const L=REQ().filter(s=>!pre||s.st<3||s.k==='voc'||s.k==='exam');
+ const d=examIn(),m=mockIn(),pre=!S.exams.some(e=>e.t===3),end=Math.max(1,pre?m:d);
+ const L=REQ().filter(s=>pre?s.st<3||s.k==='voc':true);
  const left=L.filter(s=>!stepDone(s)).reduce((a,s)=>a+s.min,0),td=L.filter(s=>S.done[s.id]===dayNo()).reduce((a,s)=>a+s.min,0);
  const need=Math.ceil((left+td)/end);
- return{d,pre,left,td,need,rest:Math.max(0,need-td),mock:dayPlus(Math.max(0,d-5)),late:need>S.set.goal-25}}
+ return{d,m,pre,left,td,need,due:mockDue(),rest:Math.max(0,need-td),mock:dayPlus(Math.max(0,m)),late:need>S.set.goal-REV()}}
 function stepDone(s){if(s.k==='gate')return !!passed();if(s.k==='exam')return S.exams.some(e=>e.t===s.t);if(s.k==='clear'){if(s.t===3&&!S.exams.some(e=>e.t===3))return false;return !!S.done[s.id]||false}return !!S.done[s.id]}
-const nextStep=()=>STEPS.find(s=>!isOpt(s)&&!stepDone(s));
+function nextStep(){
+ /* Tới ngày thi thử thì thi, dù bài chưa xong. Thi xong thì sửa câu sai trước. */
+ if(mockDue())return stepById('E-3');
+ const c=stepById('C-3');if(rush()&&S.exams.some(e=>e.t===3)&&!stepDone(c))return c;
+ return STEPS.find(s=>!isOpt(s)&&!stepDone(s))}
 const isOpen=s=>{if(S.set.unlock||stepDone(s))return true;return isOpt(s)||nextStep()===s};
 const stepById=x=>STEPS.find(s=>s.id===x);
 function finishStep(sid){if(!S.done[sid])S.done[sid]=dayNo();save()}
-function eta(){const left=REQ().filter(s=>!stepDone(s)).reduce((a,s)=>a+s.min,0);const per=Math.max(15,S.set.goal-30);const d=new Date();d.setDate(d.getDate()+Math.ceil(left/per));return{left,date:d,days:Math.ceil(left/per)}}
+function eta(){const left=REQ().filter(s=>!stepDone(s)).reduce((a,s)=>a+s.min,0);const per=Math.max(15,S.set.goal-REV());const d=new Date();d.setDate(d.getDate()+Math.ceil(left/per));return{left,date:d,days:Math.ceil(left/per)}}

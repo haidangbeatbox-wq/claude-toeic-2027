@@ -47,6 +47,13 @@ Lỗi đã sửa:
 - Mốc 600 cần khoảng 125 câu đúng: Nghe 65, Đọc 60. Mốc 550 là 118 câu.
 - Vạch mức cần có, cổng cuối và bài đầu tính theo mục tiêu. Đổi được trong **Cài đặt**: 550, 600 hoặc 650.
 
+## 26/12/2026: lịch 3 tiếng mỗi ngày
+
+- Mặc định 3 tiếng mỗi ngày: khoảng 45 phút ôn, còn lại là bài mới.
+- Từ 3 tiếng trở lên thì học đủ cả phần khó, và thêm một lần thi bấm giờ bằng Test 2.
+- Ngày thi thử Test 3 cố định 15/1/2027. Tới ngày là trang mở bài thi, dù bài khác chưa xong.
+- Thi thử xong thì sửa câu sai trước, rồi mới học tiếp phần còn lại.
+
 ## Cách trang quyết định
 
 - Bài nền tảng: đúng từ 80% mới qua.
