@@ -2,7 +2,7 @@
 /* ===== Lưu tiến độ ===== */
 const KEY='toeic550';
 const fixSet=x=>{const n=Object.assign({},DEF.set,x);if(x&&!('mock' in x)&&[90,120].includes(x.goal))n.goal=180;return n};
-const DEF={v:1,set:{theme:'light',font:17,goal:180,unlock:false,rate:1,exam:'2027-01-20',mock:'2027-01-15',target:600},done:{},ses:{},first:{},wrong:{},voc:{},days:{},exams:[],run:null,start:null,shadow:{}};
+const DEF={v:1,set:{theme:'light',font:17,goal:180,unlock:false,rate:1,exam:'2027-01-20',mock:'2027-01-15',target:600},done:{},ses:{},first:{},wrong:{},voc:{},days:{},les:{},exams:[],run:null,start:null,shadow:{}};
 let S;
 try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),window.S_SEED||JSON.parse(localStorage.getItem(KEY)||'{}'));S.set=fixSet(S.set)}catch(e){S=JSON.parse(JSON.stringify(DEF))}
 /* Mục tiêu điểm: số câu cần đúng ở mỗi phần, theo bảng quy đổi LCT, RCT bên dưới */
@@ -60,11 +60,24 @@ function estimate(){const st=partStats();let l=0,r=0;for(let p=1;p<=7;p++){if(st
 function tagStats(){const o={};for(const k in S.first){const[t,n]=k.split('-').map(Number);if(n<101||n>146||S.first[k].h)continue;const g=qOf(t,n).tag;(o[g]=o[g]||{r:0,n:0}).n++;S.first[k].r&&o[g].r++}return o}
 const bestExam=()=>S.exams.reduce((a,b)=>!a||b.total>a.total?b:a,null);
 function passed(){const f=S.exams.find(e=>e.t===3&&e.first);if(f&&f.total>=TG())return f;return S.exams.find(e=>!e.first&&e.total>=TG()+150&&f)||null}
-/* ===== Sổ câu sai: hẹn lại sau 1, 3, 7 ngày ===== */
-const GAP=[1,3,7];
+/* ===== Sổ câu sai: làm lại hôm sau, rồi một lần nữa sau 6 ngày (sát ngày thi thì sớm hơn) ===== */
+const GAP=1;
+/* Chọn ngày ít câu phải làm lại nhất trong khoảng lo..hi ngày tới, để không dồn vào một ngày.
+   Sát ngày thi thì xếp xong sớm, chừa ngày cuối cho nhẹ. */
+function ease(lo,hi){const d=examIn(),t=dayNo(),n={};if(d!==null&&d>1&&hi>d-2){hi=Math.max(1,d-2);lo=Math.max(1,Math.min(lo,hi-2))}
+ for(const k in S.wrong){const x=S.wrong[k].due-t;n[x]=(n[x]||0)+1}
+ let b=lo;for(let i=lo;i<=hi;i++)if((n[i]||0)<(n[b]||0))b=i;return t+b}
 function addWrong(k,later){S.wrong[k]={b:0,due:dayNo()+(later?1:0),seen:0}}
-function reviewWrong(k,ok){const w=S.wrong[k];if(!w)return;if(!ok){w.b=0;w.due=dayNo()+1;w.seen=0;return}w.seen=1;if(w.b>=GAP.length)delete S.wrong[k];else{w.due=dayNo()+GAP[w.b];w.b++}}
-const dueWrong=()=>Object.keys(S.wrong).filter(k=>S.wrong[k].due<=dayNo());
+function reviewWrong(k,ok){const w=S.wrong[k];if(!w)return;S.rw={d:dayNo(),n:(S.rw&&S.rw.d===dayNo()?S.rw.n:0)+1};if(!ok){w.b=0;w.due=dayNo()+1;w.seen=0;return}w.seen=1;if(w.b>=GAP)delete S.wrong[k];else{w.due=ease(5,7);w.b++}}
+/* Câu sai của Test 3 đã có bước riêng ngay sau buổi thi thử, không tính hai lần.
+   Hai ngày cuối trước ngày thi chỉ ôn vừa sức: 45 câu rồi 15 câu. */
+function dueWrong(){const a=Object.keys(S.wrong).filter(k=>S.wrong[k].due<=dayNo()&&(k[0]!=='3'||S.done['C-3'])&&!hardN(+k.split('-')[1])),d=examIn(),n=d===2?45:d===1?15:0;
+ if(d===0)return[];return n?a.sort((x,y)=>S.wrong[x].b-S.wrong[y].b||S.wrong[x].due-S.wrong[y].due).slice(0,Math.max(0,n-(S.rw&&S.rw.d===dayNo()?S.rw.n:0))):a}
+/* ===== Bài đã học: hỏi lại sau 1, 3, 7 ngày. Sai câu thật dạng nào thì ôn lại dạng đó ===== */
+const LG=[3,7,0];
+const lesSt=x=>S.les[x]||{b:0,due:S.done['L-'+x]+1};
+const dueLes=()=>LESSONS.map(l=>l.id).filter(x=>x!=='start'&&x!=='p1'&&S.done['L-'+x]&&lesSt(x).b<LG.length&&lesSt(x).due<=dayNo()).sort((a,b)=>lesSt(a).due-lesSt(b).due).slice(0,6);
+function markLes(x,ok){const v=lesSt(x);S.les[x]=ok?{b:v.b+1,due:dayNo()+LG[v.b]}:{b:0,due:dayNo()+1}}
 /* ===== Từ vựng: hẹn lại sau 1, 3, 7, 16, 35 ngày ===== */
 const VG=[1,3,7,16,35];
 const vk=i=>VOCAB[i][0]+':'+VOCAB[i][1];
@@ -116,43 +129,74 @@ AU.addEventListener('error',()=>{if(AU.src)toast('Không mở được file nghe
 const LI={};LESSONS.forEach(l=>LI[l.id]=l);
 const T2L={};LESSONS.forEach(l=>l.tags.forEach(t=>T2L[t]=l.id));
 const STEPS=[];
+/* Phút cho mỗi câu, tính cho người mới: làm, xem giải thích, nghe lại */
+const MQ={1:2,2:2,3:2.6,4:2.6,5:1.8,6:2.5,7:3.5};
 (function(){
 const add=o=>STEPS.push(o);
-const L=(x,st)=>add({id:'L-'+x,k:'lesson',les:x,st,name:LI[x].t,sub:LI[x].why,min:14});
-const V=(s,b,st)=>{const c=vocBatch(s,b).length;add({id:`V-${s}-${b}`,k:'voc',s,b,st,name:`${VSET[s]}, phần ${b+1}`,sub:c+' từ',min:15})};
-const chunk=(t,p,ks)=>{const us=UNITS[t].filter(u=>u.p===p);const r=[];let i=0;ks.forEach(k=>{r.push(us.slice(i,i+k));i+=k});return r};
+const L=(x,st)=>add({id:'L-'+x,k:'lesson',les:x,st,name:LI[x].t,sub:LI[x].why,min:x==='start'?8:11});
+const V=(s,b,st,opt)=>{const c=vocBatch(s,b).length;add({id:`V-${s}-${b}`,k:'voc',s,b,st,opt,name:`${VSET[s]}, phần ${b+1}`,sub:c+' từ',min:Math.max(6,Math.round(c*.55))})};
+const cut=(us,ks)=>{const r=[];let i=0;ks.forEach(k=>{r.push(us.slice(i,i+k));i+=k});return r};
+const range=ns=>ns.length>1?`Câu ${ns[0]} đến ${ns[ns.length-1]}`:'Câu '+ns[0];
+const nsOf=us=>us.flatMap(u=>u.ns);
 for(const t of [1,2]){
- const C={1:chunk(t,1,[6]),2:chunk(t,2,[8,8,9]),3:chunk(t,3,[3,3,3,2,2]),4:chunk(t,4,[3,3,2,2]),5:t===1?[]:chunk(t,5,[10,10,10]),6:chunk(t,6,[2,2]),7:chunk(t,7,[3,3,3,3,1,1,1])};
- const M={1:10,2:18,3:22,4:20,5:18,6:18,7:25},cnt={};
- const Q=p=>{const i=cnt[p]=(cnt[p]||0)+1,us=C[p][i-1],a=us[0].ns[0],z=us[us.length-1].ns.slice(-1)[0];add({id:`Q-${t}-${p}-${i}`,k:'q',t,p,units:us,st:t,name:PN[p]+(C[p].length>1?`, phần ${i}`:''),sub:`Câu ${a} đến ${z}`,min:M[p]})};
- const SH=(i,p)=>{const gs=TESTS[t].g.filter(g=>g.p<5).slice(i*8,i*8+8);add({id:`S-${t}-${i}`,k:'shadow',t,gs,st:t,name:`Nghe và đọc theo, phần ${i+1}`,sub:gs.length+' đoạn đã học',min:25})};
+ const U=p=>UNITS[t].filter(u=>u.p===p),lite=t===2?'lite':undefined;
+ const C={1:cut(U(1),[6]),2:cut(U(2),[8,8,9]),3:cut(U(3),[3,3,3,2,2]),4:cut(U(4),[3,3,2,2]),5:t===1?[]:cut(U(5),[10,10,10]),6:cut(U(6),[2,2])};
+ /* Part 7: mỗi ngày hai bài đơn ngắn. Bài đôi, bài ba (câu 176 trở đi) để làm thêm */
+ const D7=cut(U(7),[2,2,2,2,2,1,1,1,1,1]),LC=[...C[3],...C[4]],cnt={};
+ const Q=p=>{const i=cnt[p]=(cnt[p]||0)+1,us=C[p][i-1],ns=nsOf(us);add({id:`Q-${t}-${p}-${i}`,k:'q',t,p,units:us,st:t,name:PN[p]+(C[p].length>1?`, phần ${i}`:''),sub:range(ns),min:Math.round(ns.length*MQ[p])})};
+ const Rd=i=>{const us=D7[i-1],ns=nsOf(us),hard=i>5;add({id:`R-${t}-${i}`,k:'q',t,p:7,units:us,st:t,opt:hard?'hard':t===2&&i>3?'lite':undefined,name:hard?'Part 7: Bài đôi, bài ba, phần '+(i-5):'Part 7: Đọc hai bài ngắn, phần '+i,sub:range(ns),min:Math.round(ns.length*(hard?5:MQ[7])),old:[...new Set(us.map(u=>{const x=U(7).indexOf(u);return `Q-${t}-7-${x<12?Math.floor(x/3)+1:x-7}`}))]})};
+ /* Nghe rồi điền từ: luyện nghe ra từng từ, làm sau khi đã làm câu đó */
+ const W=i=>{const us=i===1?C[1][0]:C[2][i-2];add({id:`W-${t}-${i}`,k:'dict',t,units:us,st:t,opt:lite,name:`Nghe và điền từ: Part ${i===1?1:2}${i>1?', phần '+(i-1):''}`,sub:range(nsOf(us))+' đã làm',min:Math.round(us.length*1.4)})};
+ /* Đọc theo: hôm sau nghe lại đúng đoạn đã làm hôm trước */
+ const H=i=>{const us=LC[i],gs=us.map(u=>u.g);add({id:`H-${t}-${i}`,k:'shadow',t,gs,st:t,opt:lite,name:`Nghe và đọc theo: Part ${us[0].p}`,sub:`Câu ${us[0].ns[0]} đến ${us[us.length-1].ns[2]} đã làm`,min:gs.length*4,old:[...new Set(gs.map(g=>`S-${t}-${Math.floor(TESTS[t].g.filter(x=>x.p<5).indexOf(g)/8)}`))]})};
  /* Part 5 của Test 1 xếp theo dạng: học dạng nào, làm câu dạng đó. old = các bước cũ chứa những câu này */
- const G=(x,name,ls,from=0,to=99)=>{const us=UNITS[1].filter(u=>u.p===5&&ls.includes(T2L[qOf(1,u.ns[0]).tag])).slice(from,to),ns=us.map(u=>u.ns[0]);add({id:'G-1-'+x,k:'q',t:1,p:5,units:us,st:1,name:'Làm câu thật: '+name,sub:'Test 1, câu '+ns.join(', '),min:Math.max(5,ns.length*2),old:[...new Set(ns.map(n=>'Q-1-5-'+Math.ceil((n-100)/10)))]})};
- const run=o=>o.forEach(x=>typeof x==='number'?Q(x):x()),v=(a,b)=>()=>V(a,b,t),l=x=>()=>L(x,t);
+ const G=(x,name,ls,from=0,to=99)=>{const us=U(5).filter(u=>ls.includes(T2L[qOf(1,u.ns[0]).tag])).slice(from,to),ns=nsOf(us);add({id:'G-1-'+x,k:'q',t:1,p:5,units:us,st:1,name:'Làm câu thật: '+name,sub:'Test 1, câu '+ns.join(', '),min:Math.max(5,Math.round(ns.length*MQ[5])),old:[...new Set(ns.map(n=>'Q-1-5-'+Math.ceil((n-100)/10)))]})};
+ const run=o=>o.forEach(x=>typeof x==='number'?Q(x):x()),v=(a,b)=>()=>V(a,b,t),l=x=>()=>L(x,t),r=i=>()=>Rd(i),w=i=>()=>W(i),h=i=>()=>H(i);
+ /* Mỗi dòng khoảng một ngày. Ngày nào cũng có từ vựng, nghe và đọc; ngữ pháp mới nhiều nhất 2 bài. */
  if(t===1){const n0=STEPS.length;
-  run([l('start'),v(0,0),l('p1'),1,l('word'),l('sent'),v(0,1),l('noun'),()=>G('noun','danh từ',['noun']),l('p2'),2,l('adj'),()=>G('adj','tính từ',['adj']),v(0,2),l('adv'),()=>G('adv','trạng từ',['adv']),2,l('pron'),l('prep'),()=>G('prep','đại từ, giới từ',['pron','prep']),v(0,3),l('conj'),()=>G('conj','liên từ',['conj']),2,v(0,4),l('rel'),l('passive'),()=>G('rel','who/which và bị động',['rel','passive']),v(0,5)]);
+  run([l('start'),v(0,0),l('sent'),l('word'),v(0,1),l('p1'),1,w(1),l('p2'),2,
+   l('noun'),()=>G('noun','danh từ',['noun']),v(0,2),l('p2b'),2,l('adj'),()=>G('adj','tính từ',['adj']),w(2),v(0,3),
+   l('adv'),()=>G('adv','trạng từ',['adv']),w(3),l('p34'),3,l('agree'),v(0,4),2,
+   l('tense'),h(0),3,v(0,5),l('pron'),w(4),l('p67'),r(1),
+   l('prep'),()=>G('prep','đại từ, giới từ',['pron','prep']),h(1),3,v(1,0),l('passive'),6,r(2),
+   l('conj'),()=>G('conj','liên từ',['conj']),h(2),3,v(1,1),l('rel'),()=>G('rel','who/which và bị động',['rel','passive']),4,r(3)]);
   STEPS.slice(n0).forEach(s=>s.st=0);
-  run([v(1,0),l('p34'),3,v(1,1),()=>G('tv1','từ vựng, phần 1',['p67'],0,5),3,v(1,2),l('tense'),l('p67'),6,3,v(1,3),()=>G('tv2','từ vựng, phần 2',['p67'],5),3,6,7,3,()=>SH(0),7,4,7,4,()=>SH(1),7,4,7,4,7,()=>SH(2),7])}
- else run([v(2,0),1,2,l('agree'),l('tov'),5,v(2,1),2,5,2,v(2,2),5,3,6,3,v(2,3),3,6,3,7,3,()=>SH(0),7,4,7,4,()=>SH(1),7,4,7,4,7,()=>SH(2),7]);
- if(t===2)add({id:'SYN',k:'syn',st:2,name:'Cặp từ cùng nghĩa hay ra thi',sub:SYN.length+' cặp',min:12});
- add({id:'C-'+t,k:'clear',t,st:t,name:`Dọn sạch câu sai Test ${t}`,sub:'Làm lại tới khi đúng hết',min:40});
+  run([l('tov'),h(3),3,v(1,2),()=>G('tv1','từ vựng, phần 1',['p67'],0,5),4,6,h(4),
+   r(4),h(5),4,v(1,3),()=>G('tv2','từ vựng, phần 2',['p67'],5),4,h(6),
+   r(5),h(7),h(8)])}
+ else run([v(2,0),1,2,3,r(1),5,
+   v(2,1),w(1),w(2),h(0),3,6,r(2),
+   v(2,2),2,h(1),3,5,r(3),
+   v(2,3),w(3),h(2),3,6,r(4),
+   2,h(3),3,4,5,
+   ()=>add({id:'SYN',k:'syn',st:2,opt:'lite',name:'Cặp từ cùng nghĩa hay ra thi',sub:SYN.length+' cặp',min:12}),w(4),h(4),4,r(5),
+   h(5),4,h(6),4,h(7),h(8)]);
+ add({id:'C-'+t,k:'clear',t,st:t,name:`Dọn sạch câu sai Test ${t}`,sub:'Làm lại tới khi đúng hết',min:25});
  if(t===2)add({id:'E-1',k:'exam',t:1,st:2,name:'Tập thi bấm giờ bằng Test 1',sub:'2 tiếng, để quen tốc độ',min:125});
- if(t===2)add({id:'E-2',k:'exam',t:2,st:2,name:'Tập thi bấm giờ bằng Test 2',sub:'2 tiếng, giữ nhịp như thi thật',min:125});
+ for(let i=6;i<11;i++)Rd(i);
+ if(t===2)add({id:'E-2',k:'exam',t:2,st:2,opt:'hard',name:'Tập thi bấm giờ bằng Test 2',sub:'2 tiếng, giữ nhịp như thi thật',min:125});
 }
-for(let i=0;i<4;i++)V(3,i,3);
-add({id:'E-3',k:'exam',t:3,st:3,name:'Thi thật với Test 3',sub:'2 tiếng, đề chưa thấy bao giờ',min:125});
-add({id:'C-3',k:'clear',t:3,st:3,name:'Sửa hết câu sai Test 3',sub:'Có giải thích từng câu',min:150});
+add({id:'E-3',k:'exam',t:3,st:3,name:'Thi thử Test 3',sub:'2 tiếng, đề chưa thấy bao giờ',min:125});
+add({id:'C-3',k:'clear',t:3,st:3,name:'Sửa hết câu sai Test 3',sub:'Có giải thích từng câu',min:120});
+/* Từ của Test 3 học SAU khi thi thử, để điểm thi thử là điểm thật */
+for(let i=0;i<4;i++)V(3,i,3,i>1?'lite':undefined);
 add({id:'GATE',k:'gate',st:3,name:'Cổng cuối',sub:'Đạt điểm mục tiêu mới qua',min:0});
 })();
-const STG=['Test 1: học dạng nào, làm câu đó','Test 1: nghe dài và đọc hiểu','Test 2: tự làm rồi xem giải','Test 3: thi thật','Làm thêm nếu còn giờ'];
-const STGD=['Mỗi bài học xong là làm ngay câu dạng đó trong đề.','Mỗi lần vài câu. Có dịch, có gợi ý, có giải thích.','Làm trước, xem giải sau. Cuối chặng tập thi bấm giờ.','Đo điểm thật. Chưa đủ điểm mục tiêu thì sửa tiếp cho tới khi đạt.','Phần khó, tốn giờ mà ít điểm. Sắp thi nên để sau, không bắt buộc.'];
-/* Có ngày thi gần: phần khó dời ra làm thêm, thi thử Test 3 trước ngày thi 5 ngày */
-const OPT=new Set(['Q-1-7-5','Q-1-7-6','Q-1-7-7','Q-2-7-5','Q-2-7-6','Q-2-7-7','Q-2-3-5','S-1-2','S-2-1','S-2-2','V-3-2','V-3-3','E-2']);
+/* Ghi rõ mỗi bước là loại việc gì */
+const kindOf=s=>s.k==='lesson'?'Bài học':s.k==='q'?(s.name.startsWith('Làm câu thật')?s.sub:'Làm câu thật. '+s.sub):s.k==='voc'?'Học từ. '+s.sub:s.k==='dict'||s.k==='shadow'?'Luyện tai. '+s.sub:s.sub;
+const STG=['Lấy gốc trên câu thật Test 1','Test 1: nghe dài và đọc hiểu','Test 2: tự làm rồi xem giải','Test 3: thi thử và sửa lỗi','Làm thêm nếu còn giờ'];
+const STGD=['Mỗi ngày nhiều nhất 2 bài ngữ pháp mới. Học dạng nào làm ngay câu dạng đó. Hôm sau ôn lại.','Mỗi ngày một ít nghe, một ít đọc. Hôm sau nghe lại đoạn hôm trước.','Làm trước, xem giải sau. Cuối chặng tập thi bấm giờ.','Đo điểm thật, sửa hết câu sai, học từ của đề này.','Bài khó, tốn giờ mà ít điểm. Trang tự đưa ra khi bạn học xong sớm.'];
 const daysTo=x=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(x||'');return m?Math.floor(Date.UTC(+m[1],m[2]-1,+m[3])/864e5)-dayNo():null};
 const examIn=()=>daysTo(S.set.exam);
 const rush=()=>{const d=examIn();return d!==null&&d>=0&&d<=45};
-/* Học từ 3 tiếng mỗi ngày thì đủ giờ làm luôn phần khó */
-const isOpt=s=>OPT.has(s.id)&&rush()&&S.set.goal<180;
+/* Đang trễ: việc trước buổi thi thử nhiều hơn số giờ còn lại */
+let bhK='',bhV=false;
+function behind(){const k=[Object.keys(S.done).length,S.exams.length,S.set.goal,S.set.exam,S.set.mock,S.set.target,dayNo()].join();
+ if(k!==bhK){bhK=k;const pre=!S.exams.some(e=>e.t===3);bhV=STEPS.filter(s=>s.opt!=='hard'&&(!pre||s.st<3)&&!stepDone(s)).reduce((a,s)=>a+s.min,0)/Math.max(1,pre?mockIn():examIn())>S.set.goal-REV()}return bhV}
+/* Gần ngày thi: "hard" là câu khó mà mục tiêu dưới 650 chưa cần; "lite" chỉ bỏ khi học dưới 3 tiếng mỗi ngày hoặc đang trễ */
+const isOpt=s=>!!s.opt&&rush()&&(s.opt==='lite'?S.set.goal<180||behind():!(TG()>=650&&S.set.goal>=180));
+/* Câu 176 đến 200 không bắt sửa khi chúng đang là phần làm thêm */
+const hardN=n=>n>175&&rush()&&!(TG()>=650&&S.set.goal>=180);
 const REQ=()=>STEPS.filter(s=>!isOpt(s));
 const stepsOf=i=>i===4?STEPS.filter(isOpt):STEPS.filter(s=>s.st===i&&!isOpt(s));
 const dayPlus=n=>{const d=new Date();d.setDate(d.getDate()+n);return d};
@@ -161,19 +205,41 @@ const REV=()=>S.set.goal>=180?45:25;
 /* Còn mấy ngày tới buổi thi thử: ngày tự chọn, không hợp lệ thì trước ngày thi 5 ngày */
 const mockIn=()=>{const d=examIn(),m=daysTo(S.set.mock);return m!==null&&m<=d?m:d-5};
 const mockDue=()=>rush()&&mockIn()<=0&&!S.exams.some(e=>e.t===3);
+const sumMin=L=>L.reduce((a,s)=>a+s.min,0);
+const doneToday=()=>STEPS.filter(s=>S.done[s.id]===dayNo());
 function pace(){
  if(!rush())return null;
- const d=examIn(),m=mockIn(),pre=!S.exams.some(e=>e.t===3),end=Math.max(1,pre?m:d);
- const L=REQ().filter(s=>pre?s.st<3||s.k==='voc':true);
- const left=L.filter(s=>!stepDone(s)).reduce((a,s)=>a+s.min,0),td=L.filter(s=>S.done[s.id]===dayNo()).reduce((a,s)=>a+s.min,0);
- const need=Math.ceil((left+td)/end);
- return{d,m,pre,left,td,need,due:mockDue(),rest:Math.max(0,need-td),mock:dayPlus(Math.max(0,m)),late:need>S.set.goal-REV()}}
+ const d=examIn(),m=mockIn(),pre=!S.exams.some(e=>e.t===3),end=Math.max(1,pre?m:d),cap=S.set.goal-REV();
+ const left=sumMin(REQ().filter(s=>(!pre||s.st<3)&&!stepDone(s))),td=sumMin(doneToday()),need=Math.ceil((left+td)/end);
+ /* Chia đều thì mỗi ngày nhẹ hơn, nhưng học dư một chút để còn ngày bù */
+ const quota=Math.min(cap,Math.max(need,Math.round(cap*.85)));
+ return{d,m,pre,left,td,need,quota,due:mockDue(),rest:Math.min(left,Math.max(0,quota-td)),mock:dayPlus(Math.max(0,m)),late:need>cap}}
 function stepDone(s){if(s.k==='gate')return !!passed();if(s.k==='exam')return S.exams.some(e=>e.t===s.t);if(s.k==='clear'){if(s.t===3&&!S.exams.some(e=>e.t===3))return false;return !!S.done[s.id]||false}return !!S.done[s.id]||!!s.old&&s.old.every(x=>S.done[x])}
-function nextStep(){
- /* Tới ngày thi thử thì thi, dù bài chưa xong. Thi xong thì sửa câu sai trước. */
- if(mockDue())return stepById('E-3');
- const c=stepById('C-3');if(rush()&&S.exams.some(e=>e.t===3)&&!stepDone(c))return c;
- return STEPS.find(s=>!isOpt(s)&&!stepDone(s))}
+/* Các bước chưa xong, theo thứ tự sẽ học.
+   Tới ngày thi thử thì thi, dù bài chưa xong. Thi xong thì sửa câu sai trước.
+   Học xong sớm thì làm thêm, chờ đúng ngày mới thi thử. */
+function queue(){
+ const un=STEPS.filter(s=>!isOpt(s)&&!stepDone(s)),up=x=>{const i=un.findIndex(s=>s.id===x);if(i>0)un.unshift(un.splice(i,1)[0])};
+ if(!rush())return un;
+ if(mockDue())up('E-3');
+ else if(S.exams.some(e=>e.t===3))up('C-3');
+ else if(un[0]&&un[0].id==='E-3')un.unshift(...STEPS.filter(s=>isOpt(s)&&!stepDone(s)&&(s.k!=='exam'||mockIn()-(fixDay()||doneToday().length?1:0)>1)).sort((a,b)=>(b.k==='exam')-(a.k==='exam')));
+ return un}
+/* Hôm sau buổi tập thi bấm giờ: chỉ sửa câu sai, không có bài mới */
+const fixDay=()=>S.exams.some(e=>e.t<3&&Math.round(dayNo()-dayNo(new Date(e.at)))===1);
+const nextStep=()=>queue()[0];
+/* Bước nào rơi vào ngày thứ mấy, tính từ hôm nay. Mỗi ngày nhiều nhất 2 bài ngữ pháp mới. */
+const isGr=s=>s.k==='lesson'&&s.les!=='start'&&!/^p\d/.test(s.les);
+function schedule(){
+ const P=pace(),Q=P?P.quota:Math.max(15,S.set.goal-REV()),mk=P&&P.pre?Math.max(0,P.m):-1,r={},dt=doneToday(),big=s=>s.k==='exam'&&s.t<3;let day=0,g=dt.filter(isGr).length,m=fixDay()?999:sumMin(dt),fx=dt.some(big);
+ const nx=()=>{day++;g=0;m=fx?999:0;fx=false};
+ for(const s of queue()){if(s.k==='gate')continue;
+  if(s.id==='E-3'&&mk>=0){r[s.id]=mk;day=Math.max(day,mk);fx=false;nx();continue}
+  while(m>0&&(m+s.min>(isOpt(s)&&day===mk-1?60:Q+8)||(isGr(s)&&g>1)))nx();
+  if(isOpt(s)&&mk>=0&&day>=mk-(s.k==='exam'?1:0))continue;
+  while(day===mk||m>900)nx();
+  r[s.id]=day;m+=s.min;if(isGr(s))g++;if(big(s))fx=true}
+ return r}
 const isOpen=s=>{if(S.set.unlock||stepDone(s))return true;return isOpt(s)||nextStep()===s};
 const stepById=x=>STEPS.find(s=>s.id===x);
 function finishStep(sid){if(!S.done[sid])S.done[sid]=dayNo();save()}
@@ -181,7 +247,7 @@ function eta(){const left=REQ().filter(s=>!stepDone(s)).reduce((a,s)=>a+s.min,0)
 /* ===== Bám đề: dạng này, từ này nằm ở câu nào trong đề ===== */
 const lesNs=(t,x)=>TESTS[t].q.filter(q=>(q.p===5||q.p===6)&&T2L[q.tag]===x).map(q=>q.n);
 function lesInTest(x){const g=TGT().p,mt=n=>` Muốn ${TG()} cần đúng khoảng ${n} câu.`;
- const pt={p1:'Part 1: mỗi đề 6 câu, từ câu 1 đến câu 6.'+mt(g[1]),p2:'Part 2: mỗi đề 25 câu, từ câu 7 đến câu 31.'+mt(g[2]),p34:'Part 3 và 4: mỗi đề 69 câu, từ câu 32 đến câu 100.'+mt(g[3]+g[4]),p67:'Part 6 và 7: mỗi đề 70 câu, từ câu 131 đến câu 200.'+mt(g[6]+g[7])}[x];
+ const pt={p1:'Part 1: mỗi đề 6 câu, từ câu 1 đến câu 6.'+mt(g[1]),p2:'Part 2: mỗi đề 25 câu, từ câu 7 đến câu 31.'+mt(g[2]),p2b:'Part 2: mỗi đề 25 câu, từ câu 7 đến câu 31.'+mt(g[2]),p34:'Part 3 và 4: mỗi đề 69 câu, từ câu 32 đến câu 100.'+mt(g[3]+g[4]),p67:'Part 6 và 7: mỗi đề 70 câu, từ câu 131 đến câu 200.'+mt(g[6]+g[7])}[x];
  if(pt)return `<div class="note"><p><b class="b">Trong đề</b><br>${pt}</p></div>`;
  const a=lesNs(1,x),b=lesNs(2,x),c=lesNs(3,x).length;if(!a.length&&!b.length)return '';
  const f=(t,n)=>n.length?`Test ${t} có ${n.length} câu (${n.join(', ')})`:'';
