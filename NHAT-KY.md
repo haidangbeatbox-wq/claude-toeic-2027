@@ -62,6 +62,12 @@ Lỗi đã sửa:
 - Test 3 chỉ ghi là có, không cho xem câu, để giữ đề đo điểm thật.
 - Bước cũ đã làm vẫn được tính.
 
+## 26/12/2026: làm lại giao diện
+
+- Bỏ hình núi. Trang chính có phiếu trả lời: mỗi ô là một câu trong đề, đúng thì tô đậm, sai thì viền đỏ.
+- Việc hôm nay nằm ngay đầu trang. Lộ trình gọn lại, có số phút từng bước.
+- Một màu xanh chính, ít viền, chữ vừa phải. Đủ nền sáng, nền tối và điện thoại.
+
 ## Cách trang quyết định
 
 - Bài nền tảng: đúng từ 80% mới qua.

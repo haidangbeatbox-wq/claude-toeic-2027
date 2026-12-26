@@ -1,7 +1,7 @@
 /* Mở trang: tìm đề ở bộ nhớ trình duyệt, rồi ở thư mục bên cạnh, không có thì mời chọn file. */
 (function(){
 'use strict';
-const V='7',APP=['js/core.js','js/study.js','js/exam.js','js/pages.js'];
+const V='8',APP=['js/core.js','js/study.js','js/exam.js','js/pages.js'];
 const box=document.getElementById('app');
 const full=()=>[1,2,3].every(t=>(window.TESTS||{})[t]);
 const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+'?v='+V;s.onload=ok;s.onerror=()=>{s.remove();no(new Error(src))};document.body.appendChild(s)});
