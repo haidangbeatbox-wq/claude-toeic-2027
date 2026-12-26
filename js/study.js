@@ -176,7 +176,22 @@ function startShadow(st){focusMode(true);R={kind:'sh',st,i:0,vi:true};shDraw()}
 function shDraw(){const{st,i}=R,g=st.gs[i];stopAu();R.seg=g.d;R.u={t:st.t};R.n=R.n||{};
  app.innerHTML=topBar(i/st.gs.length*100,(i+1)+'/'+st.gs.length)+`<div class="ses"><h2>${esc(g.title)}</h2><p class="note">Lần 1: nghe và nhìn chữ. Lần 2: nghe và đọc to theo. Vấp cũng cứ đọc.</p>${player()}<div class="note">${transcript(g,R.vi)}</div></div><div class="foot"><div class="in"><button class="lnk" data-a="shvi">${R.vi?'Ẩn':'Hiện'} tiếng Việt</button><button class="btn p" data-a="shn" ${(R.n[i]||0)>=2?'':'disabled'}>${(R.n[i]||0)>=2?'Đoạn tiếp theo':`Nghe đủ 2 lần (${R.n[i]||0}/2)`}</button></div></div>`;KH=e=>{if(e.key===' '){e.preventDefault();pp()}};scrollTo(0,0)}
 function shHeard(){const i=R.i;R.n[i]=(R.n[i]||0)+1;const b=$('[data-a=shn]');if(b){b.disabled=R.n[i]<2;b.textContent=R.n[i]>=2?'Đoạn tiếp theo':`Nghe đủ 2 lần (${R.n[i]}/2)`}}
-function pp(){if(!R||!R.seg)return;if(!AU.paused){AU.pause();return}const cb=R.kind==='sh'?shHeard:null;if(auSeg&&auSeg[0]===R.seg[0]&&auT===R.u.t&&AU.currentTime>auSeg[0]+.1&&AU.currentTime<auSeg[1]-.1){auCb=cb;AU.play()}else playSeg(R.u.t,...R.seg,cb)}
+function pp(){if(!R||!R.seg)return;if(!AU.paused){AU.pause();return}if(R.tm)clearTimeout(R.tm);const cb=R.kind==='sh'?shHeard:R.kind==='ls'?lsHeard:null;if(auSeg&&auSeg[0]===R.seg[0]&&auT===R.u.t&&AU.currentTime>auSeg[0]+.1&&AU.currentTime<auSeg[1]-.1){auCb=cb;AU.play()}else playSeg(R.u.t,...R.seg,cb)}
+/* ============ NGHE LẠI, TỰ CHẠY ============ */
+/* Mọi câu nghe đã làm. Câu ít nghe lại nhất và câu từng sai lên trước. */
+function lsUnits(){const L=S.ls||{},r=[];for(const t of [1,2,3])for(const u of UNITS[t]){if(u.p>4)continue;const k=id(t,u.ns[0]);if(S.first[k])r.push({u,k,n:L[k]||0,w:u.ns.some(n=>S.wrong[id(t,n)]||!(S.first[id(t,n)]||{}).r)?0:1})}
+ return r.sort((a,b)=>a.n-b.n||a.w-b.w)}
+function startListen(){const q=lsUnits();focusMode(true);if(!q.length)return endScreen({head:'Chưa có bài nào để nghe lại',extra:'<p>Làm xong phần Nhìn hình là có ngay.</p>'});
+ R={kind:'ls',q,i:0,lap:0,c:0};if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(R&&R.kind==='ls')WL=w;else w.release()}).catch(()=>{});lsPlay()}
+function lsPlay(){const x=R.q[R.i],u=x.u,p=u.p,d=qOf(u.t,u.ns[0]);clearTimeout(R.tm);R.u=u;R.seg=p<3?[d.s,d.e]:u.g.d;lsDraw();if(p===1&&!R.lap)playPic(d.img,u.t,...R.seg,lsHeard);else playSeg(u.t,...R.seg,lsHeard)}
+function lsHeard(){if(!R||R.kind!=='ls')return;const o=R,x=R.q[R.i];
+ if(R.lap){S.ls=S.ls||{};S.ls[x.k]=(S.ls[x.k]||0)+1;R.c++;save()}
+ R.tm=setTimeout(()=>{if(R===o)lsGo()},1300)}
+function lsGo(skip){if(R.lap||skip){R.lap=0;R.i++;if(R.i>=R.q.length){R.q=lsUnits();R.i=0}}else R.lap=1;lsPlay()}
+function lsDraw(){const{u}=R.q[R.i],p=u.p,d=qOf(u.t,u.ns[0]),on=R.lap,m=minToday(),g=S.set.goal;
+ const tx=p<3?`<div class="dt">${[...(p===2?[['Hỏi',d.q,d.vq,0]]:[]),...d.o.map((o,i)=>['ABCD'[i],o,d.vo[i],i===d.a])].map(l=>`<div><span class="sp0">${l[0]}</span><span>${l[3]?`<mark>${esc(l[1])}</mark>`:esc(l[1])}<br><span class="vi">${esc(l[2])}</span></span></div>`).join('')}</div>`:`<div class="note">${transcript(u.g,true)}</div>`;
+ app.innerHTML=topBar(Math.min(100,m/g*100),`${m}/${g} phút`)+`<div class="ses"><h2>Nghe lại. ${p<3?`Part ${p}, câu ${d.n}`:`Part ${p}, câu ${u.ns[0]} đến ${u.ns[u.ns.length-1]}`}, Test ${u.t}</h2><p class="note">${on?`<b class="b">Lần 2: nhìn chữ, đọc theo.</b>${p<3?' Đáp án đúng tô vàng.':''} Hết bài trang tự qua bài sau.`:'<b class="b">Lần 1: chỉ nghe, đoán ý.</b> Lát nữa chữ mới hiện.'}</p>${p===1?`<div class="pic ph qp sm2"><img src="${IM(d.img)}" alt="Hình câu ${d.n}"></div>`:''}${player()}<div id="ls">${on?tx:''}</div></div><div class="foot"><div class="in">${on?'<span></span>':'<button class="lnk" data-a="lsv">Hiện chữ luôn</button>'}<button class="btn p" data-a="lsn">Bài khác</button></div></div>`;
+ KH=e=>{if(e.key===' '&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();pp()}};scrollTo(0,0)}
 /* ============ NÚT BẤM CHUNG ============ */
 app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
  if(a==='mch'){if(R&&R.items&&!R.done){$('#mw').innerHTML=`<p class="note">${R.items[R.i].help}</p>`;b.style.visibility='hidden'}return}
@@ -186,7 +201,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!
  else if(a==='redo')loadU();
  else if(a==='help'){R.help=true;const pk=R.pick;drawQ();R.pick=pk}
  else if(a==='pp')pp();
- else if(a==='re'){if(R&&R.seg)playSeg(R.u.t,...R.seg,R.kind==='sh'?shHeard:null)}
+ else if(a==='re'){if(R&&R.seg){clearTimeout(R.tm);playSeg(R.u.t,...R.seg,R.kind==='sh'?shHeard:R.kind==='ls'?lsHeard:null)}}
  else if(a==='rate'){S.set.rate=+b.dataset.r;AU.playbackRate=S.set.rate;save();$$('[data-a=rate]').forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)})}
  else if(a==='quiz')lessonQuiz();
  else if(a==='relesson')openLesson(b.dataset.l,b.dataset.s||null);
@@ -195,8 +210,10 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!
  else if(a==='vcn')vcNext();
  else if(a==='dw'||a==='dg'||a==='dc'||a==='dn'){if(R&&R.kind==='dt')dtAct(a,b)}
  else if(a==='shvi'){R.vi=!R.vi;const pl=!AU.paused,n=R.n;const t=$('.tr');t.outerHTML=transcript(R.st.gs[R.i],R.vi);b.textContent=(R.vi?'Ẩn':'Hiện')+' tiếng Việt'}
+ else if(a==='lsn')lsGo(true);
+ else if(a==='lsv'){R.lap=1;lsDraw()}
  else if(a==='shn'){R.i++;if(R.i<R.st.gs.length)shDraw();else{stopAu();finishStep(R.st.id);R=null;endScreen({head:'Tai bạn vừa khỏe hơn!',extra:'<p>Đọc theo là cách nhanh nhất để nghe ra từ.</p>'})}}
- else if(a==='quit'){stopAu();if(R&&R.mode==='see'){R=null;return route()}if(R&&R.kind!=='lz'&&!await ask('<h2>Dừng ở đây?</h2><p>Câu đã làm đúng vẫn được lưu.</p>','Dừng','Học tiếp'))return;R=null;const h=location.hash;location.hash='#/';if(h==='#/'||h==='')route()}
+ else if(a==='quit'){stopAu();if(R&&R.mode==='see'){R=null;return route()}if(R&&R.kind!=='lz'&&R.kind!=='ls'&&!await ask('<h2>Dừng ở đây?</h2><p>Câu đã làm đúng vẫn được lưu.</p>','Dừng','Học tiếp'))return;R=null;const h=location.hash;location.hash='#/';if(h==='#/'||h==='')route()}
  else if(typeof pageAct==='function')pageAct(a,b)});
 app.addEventListener('input',e=>{if(e.target.id==='pr'&&R&&R.seg){if(!auSeg||auSeg[0]!==R.seg[0]){auLoad(R.u.t);auSeg=R.seg.slice()}AU.currentTime=auSeg[0]+(auSeg[1]-auSeg[0])*e.target.value/1000}});
 app.addEventListener('change',e=>{if(e.target.id==='pr')e.target.blur()});

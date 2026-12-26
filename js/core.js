@@ -93,7 +93,7 @@ function en(t){return esc(t).replace(/&[#\w]+;|[A-Za-z]+/g,w=>{if(w[0]==='&')ret
 document.addEventListener('click',e=>{const w=e.target.closest('w'),p=$('#pop');if(w){e.preventDefault();e.stopPropagation();const v=VOCAB[+w.dataset.v];p.innerHTML=`<b>${esc(v[1])}</b> <button data-say="${esc(v[1])}" aria-label="Nghe">${ic('say')}</button><br>${esc(v[3])}`;p.hidden=false;const r=w.getBoundingClientRect();p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.left))+'px';p.style.top=(r.bottom+scrollY+6)+'px';say(v[1]);return}if(!e.target.closest('#pop'))p.hidden=true;const s=e.target.closest('[data-say]');if(s){e.stopPropagation();if(!say(s.dataset.say))toast('Máy này chưa có giọng đọc tiếng Anh.')}},true);
 /* ===== Đếm thời gian học ===== */
 let lastAct=Date.now();['click','keydown','scroll','touchstart'].forEach(x=>addEventListener(x,()=>lastAct=Date.now(),{passive:true}));
-setInterval(()=>{if(document.hidden)return;const playing=AU&&!AU.paused;if(!playing&&Date.now()-lastAct>12e4)return;if(!document.body.classList.contains('focus'))return;const k=dayKey();S.days[k]=(S.days[k]||0)+15;save()},15e3);
+setInterval(()=>{const playing=AU&&!AU.paused;if(document.hidden&&!(playing&&R&&R.kind==='ls'))return;if(!playing&&Date.now()-lastAct>12e4)return;if(!document.body.classList.contains('focus'))return;const k=dayKey();S.days[k]=(S.days[k]||0)+15;save()},15e3);
 const minToday=()=>Math.floor((S.days[dayKey()]||0)/60);
 function streak(){let n=0,d=new Date();if(!((S.days[dayKey(d)]||0)>=300))d.setDate(d.getDate()-1);while((S.days[dayKey(d)]||0)>=300){n++;d.setDate(d.getDate()-1)}return n}
 /* ===== Máy phát âm thanh ===== */
@@ -120,9 +120,11 @@ async function preAll(l){for(const i of l)await pre(i)}
 const unitPics=us=>[...new Set(us.flatMap(u=>u.p===1?[qOf(u.t,u.ns[0]).img]:u.g&&u.g.img?u.g.img:[]))];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* Chờ hình hiện ra, cho nhìn 1 giây, rồi mới đọc */
-function playPic(im,t,s,e){const k=auTok={},b=$('.pic'),sh=()=>{if(b)b.classList.remove('ld')};if(b&&!$('img',b).complete)b.classList.add('ld');auLoad(t);
- Promise.race([pre(im),wait(15e3)]).then(()=>{sh();return wait(1e3)}).then(()=>{if(auTok===k)playSeg(t,s,e)})}
-function stopAu(){auTok=null;AU.pause();auSeg=null;auCb=null;if(TTS)speechSynthesis.cancel()}
+function playPic(im,t,s,e,cb){const k=auTok={},b=$('.pic'),sh=()=>{if(b)b.classList.remove('ld')};if(b&&!$('img',b).complete)b.classList.add('ld');auLoad(t);
+ Promise.race([pre(im),wait(15e3)]).then(()=>{sh();return wait(1e3)}).then(()=>{if(auTok===k)playSeg(t,s,e,cb)})}
+/* Giữ màn hình sáng khi nghe tự chạy, nếu máy cho phép */
+let WL=null;
+function stopAu(){if(WL){WL.release().catch(()=>{});WL=null}auTok=null;AU.pause();auSeg=null;auCb=null;if(TTS)speechSynthesis.cancel()}
 setInterval(()=>{if(auSeg&&!AU.paused&&AU.currentTime>=auSeg[1]){AU.pause();const c=auCb;auCb=null;c&&c()}const r=$('#pr');if(r&&auSeg&&document.activeElement!==r){r.value=Math.max(0,Math.min(1000,(AU.currentTime-auSeg[0])/(auSeg[1]-auSeg[0])*1000));}const b=$('#pb');if(b){const s=AU.paused?'play':'pause';if(b.dataset.s!==s){b.dataset.s=s;b.innerHTML=ic(s);b.setAttribute('aria-label',s==='play'?'Nghe':'Dừng')}}},60);
 AU.addEventListener('error',()=>{if(AU.src)toast('Không mở được file nghe.')});
 /* ===== Lộ trình ===== */

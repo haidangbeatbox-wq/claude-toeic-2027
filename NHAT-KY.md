@@ -95,6 +95,12 @@ Lỗi tìm được và cách sửa:
 - Trang chính ghi đủ việc trong ngày. Trang lộ trình ghi ngày dự kiến, tự dời theo tốc độ học.
 - Đã đếm trên 3 đề: đáp án Part 3, 4 đúng thứ tự câu hỏi 69 trên 69 đoạn; câu Who, Where... không lần nào đáp Yes hay No.
 
+Cùng ngày, thêm để tăng cơ hội đạt 600:
+
+- "Nghe lại bài đã làm": trang tự chạy hết các câu nghe đã làm, lần 1 chỉ nghe, lần 2 hiện chữ. Câu ít nghe lại và câu từng sai lên trước. Phút nghe được tính vào giờ học.
+- Xong việc trong ngày mà chưa đủ giờ thì trang ghi còn thiếu bao nhiêu phút và đưa việc làm thêm.
+- Trang chính ghi phần đang thiếu nhiều câu nhất so với mức cần.
+
 ## Cách trang quyết định
 
 - Bài nền tảng: đúng từ 80% mới qua.
